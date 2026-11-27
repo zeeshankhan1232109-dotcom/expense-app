@@ -4,14 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  
+  <!-- Native iOS & Android Status Bar Config -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="iosStatusBarMeta">
   <meta name="mobile-web-app-capable" content="yes">
-  <!-- iPhone Dynamic Island / Notch Transparent Status Bar Coverage -->
   <meta name="theme-color" content="#1e1b4b" id="themeMeta">
-  <link rel="manifest" href="manifest.json">
 
+  <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="app-icon.png">
   <link rel="apple-touch-icon" href="app-icon.png">
 
@@ -48,7 +47,6 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- OCR Library for Bill Scanning -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
@@ -57,25 +55,38 @@
       --sab: env(safe-area-inset-bottom, 0px);
     }
 
+    html {
+      background-color: #F6F8FC;
+    }
+
+    html.dark {
+      background-color: #08090d;
+    }
+
     body {
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       transition: background-color 0.3s ease, color 0.3s ease;
-      padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      /* Fix 3: Light mode background off-white */
-      background-color: #F6F8FC; 
+      background-color: #F6F8FC;
     }
     
     body.dark {
       background-color: #08090d;
     }
 
-    .mcb-curved-banner {
-      /* Fix 2: Add extra padding top to avoid notch overlap in UI */
-      padding-top: max(1rem, env(safe-area-inset-top, 0px)) !important;
+    /* Native Status Bar Backdrop for iOS & Android */
+    #nativeStatusBarFill {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      z-index: 9999;
+      pointer-events: none;
+      transition: background-color 0.25s ease;
     }
 
     .font-mono {
@@ -89,6 +100,7 @@
       background: linear-gradient(145deg, #1e1b4b 0%, #2e1065 42%, #0f172a 100%) !important;
       border-bottom: 1px solid rgba(168, 85, 247, 0.25);
       box-shadow: 0 16px 36px -10px rgba(46, 16, 101, 0.55);
+      padding-top: calc(1.25rem + env(safe-area-inset-top, 0px)) !important;
     }
 
     /* GLASS CARD */
@@ -162,37 +174,29 @@
       -webkit-transform: rotateY(180deg) translate3d(0, 0, 1px) !important;
     }
 
-   .mcb-drawer-gradient {
-  background: linear-gradient(180deg, #1e1b4b 0%, #151128 50%, #090a10 100%) !important;
-  border-right: 1px solid rgba(168, 85, 247, 0.25) !important;
-  box-shadow: 15px 0 40px rgba(0, 0, 0, 0.75);
-  padding-top: max(3.5rem, env(safe-area-inset-top, 30px)) !important; /* Notch ke neeche laane ke liye */
-}
+    .mcb-drawer-gradient {
+      background: linear-gradient(180deg, #1e1b4b 0%, #151128 50%, #090a10 100%) !important;
+      border-right: 1px solid rgba(168, 85, 247, 0.25) !important;
+      box-shadow: 15px 0 40px rgba(0, 0, 0, 0.75);
+      padding-top: max(3.5rem, env(safe-area-inset-top, 30px)) !important;
+    }
 
     .magnetic-btn { transition: transform 0.18s cubic-bezier(0.25, 1, 0.5, 1); will-change: transform; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .no-transitions *, .no-transitions *::before, .no-transitions *::after {
-    transition: none !important;
-  }
+      transition: none !important;
+    }
     .urdu-font { font-family: 'Noto Nastaliq Urdu', serif !important; }
   </style>
-  
-  <!-- Light Mode Theme Color -->
-  <meta name="theme-color" content="#1e1b4b" id="themeMeta">
-<meta name="theme-color" content="#1e1b4b">
-  <!-- Dark Mode Theme Color -->
-  <meta name="theme-color" content="#1e1b4b" id="themeMeta">
-
-  <!-- iPhone Strict Native Status Bar -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="Black-translucent">
+  <meta id="themeColorMeta" name="theme-color" content="#3b0764">
 </head>
 <body class="bg-[#F6F8FC] dark:bg-[#08090d] text-slate-800 dark:text-slate-100 min-h-screen selection:bg-brand-500 selection:text-white antialiased">
+  <!-- Dynamic Status Bar Fill for iOS/Android Notch -->
+  <div id="nativeStatusBarFill"></div>
 <!-- ==================== 1. PRODUCT SHOWCASE VIEW (LANDING PAGE) ==================== -->
   <div id="landingShowcaseSection" class="min-h-screen pb-20 bg-[#F6F8FC] dark:bg-[#08090d] text-slate-800 dark:text-slate-100 transition-colors duration-300">
     
-    <!-- Fix 2 Applied: Header Notch Overlap fixed with proper padding-top -->
     <header class="pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-4 sticky top-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-[#090A10]/85 border-b border-slate-200 dark:border-white/10 px-6">
       <div class="max-w-6xl mx-auto flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -242,25 +246,21 @@
 
         <!-- PHONE FRAME 1: Dashboard, Curved Banner & Live 3D Flip Card -->
         <div class="w-full max-w-[320px] rounded-[44px] bg-slate-900 p-3 shadow-[0_25px_60px_-15px_rgba(109,40,217,0.4)] border-4 border-slate-700/60 relative">
-          <!-- Dynamic Island Notch -->
           <div class="w-24 h-4 bg-black rounded-full mx-auto mb-2 flex items-center justify-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
             <span class="w-2 h-2 rounded-full bg-purple-900/60"></span>
           </div>
 
           <div class="rounded-[36px] overflow-hidden bg-[#08090d] text-white border border-white/10 shadow-inner flex flex-col">
-            <!-- Simulated Curved Top Banner -->
             <div class="mcb-curved-banner rounded-b-[28px] p-4 text-left">
               <div class="flex items-center justify-between mb-3 text-[11px]">
                 <span class="px-2 py-0.5 rounded-lg bg-white/10 font-bold text-purple-200">Personal</span>
                 <span class="text-[9px] font-black uppercase tracking-wider text-purple-300">Live Preview</span>
               </div>
 
-              <!-- Interactive Flip Card Inside Phone Frame -->
               <div class="flip-card-container">
                 <div id="landingShowcaseFlipCard" class="flip-card-inner">
                   
-                  <!-- Front Side: Balance Card -->
                   <div onclick="document.getElementById('landingShowcaseFlipCard').classList.toggle('flipped')" class="flip-card-front mcb-glass-card rounded-2xl p-3.5 cursor-pointer select-none">
                     <div class="flex items-center justify-between text-[10px]">
                       <span class="font-bold text-purple-200">Safe Daily Limit</span>
@@ -279,7 +279,6 @@
                     </div>
                   </div>
 
-                  <!-- Back Side: Live Currency Converter -->
                   <div onclick="document.getElementById('landingShowcaseFlipCard').classList.toggle('flipped')" class="flip-card-back mcb-glass-card rounded-2xl p-3 text-left cursor-pointer flex flex-col justify-between">
                     <div class="flex items-center justify-between pb-1 border-b border-white/10 text-[9px] font-black text-purple-200">
                       <span>Global Valuation</span>
@@ -309,7 +308,6 @@
               </div>
             </div>
 
-            <!-- Mini List Inside Phone 1 -->
             <div class="p-3.5 space-y-2 text-left">
               <span class="text-[9px] font-black uppercase tracking-wider text-slate-400 block px-1">Today's Quick Ledger</span>
               <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-[11px]">
@@ -328,13 +326,12 @@
               </div>
             </div>
 
-            <!-- Home indicator bar -->
             <div class="w-20 h-1 bg-white/20 rounded-full mx-auto my-2"></div>
           </div>
         </div>
+
         <!-- PHONE FRAME 2: Visual Charts, Multi-Category & Native Dock Preview -->
         <div class="w-full max-w-[320px] rounded-[44px] bg-slate-900 p-3 shadow-[0_25px_60px_-15px_rgba(99,102,241,0.4)] border-4 border-slate-700/60 relative">
-          <!-- Notch -->
           <div class="w-24 h-4 bg-black rounded-full mx-auto mb-2 flex items-center justify-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
             <span class="w-2 h-2 rounded-full bg-indigo-900/60"></span>
@@ -349,7 +346,6 @@
               <p class="text-[11px] font-bold text-slate-300 mt-1">Instant Category Distribution</p>
             </div>
 
-            <!-- Mini Visual Breakdown -->
             <div class="p-3.5 space-y-2.5 text-left">
               <div class="p-2.5 rounded-2xl bg-white/5 border border-white/5 space-y-1">
                 <div class="flex justify-between items-center text-[10px] font-bold">
@@ -382,7 +378,6 @@
               </div>
             </div>
 
-            <!-- Simulated Floating Dock at Bottom -->
             <div class="mx-3 mb-2 p-2 rounded-full bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-around text-xs">
               <span class="text-purple-400">🏠</span>
               <span class="text-slate-400">📅</span>
@@ -398,12 +393,12 @@
       </div>
     </div>
 
-    <!-- ==================== WHY CHOOSE US SECTION ==================== -->
+    <!-- WHY CHOOSE US SECTION -->
     <div class="max-w-5xl mx-auto px-6 py-12">
       <div class="text-center max-w-2xl mx-auto mb-10">
         <span class="text-[10px] font-extrabold uppercase tracking-widest text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/10 px-3 py-1 rounded-full border border-purple-200 dark:border-purple-500/20">Why Choose Expense Tracker</span>
         <h3 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mt-3">Designed for Speed, Zero Clutter & Complete Financial Control</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Har roz ka hisab-kitab aasan, bina kisi subscription ya complex accounting terms ke. Sab kuch direct aapke phone par bina kisi rukawat ke chalta hai.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Har roz ka hisab-kitab aasan, bina kisi complex accounting terms ke. Sab kuch direct aapke phone par bina kisi rukawat ke chalta hai.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -433,7 +428,7 @@
       </div>
     </div>
 
-    <!-- ==================== SIMPLE 3-STEP WORKFLOW ==================== -->
+    <!-- SIMPLE 3-STEP WORKFLOW -->
     <div class="max-w-4xl mx-auto px-6 py-8 text-center">
       <h3 class="text-xl md:text-2xl font-black text-slate-900 dark:text-white mb-2">Simple 3-Step Workflow</h3>
       <p class="text-xs text-slate-500 dark:text-slate-400 mb-8">Sirf 10 seconds mein din ka kharcha log karein</p>
@@ -459,12 +454,12 @@
       </div>
     </div>
     
-    <!-- ==================== BIG CTA BANNER ==================== -->
+    <!-- BIG CTA BANNER -->
     <section class="max-w-5xl mx-auto px-6 py-12">
       <div class="rounded-3xl p-8 md:p-12 bg-gradient-to-tr from-purple-900/60 via-indigo-900/50 to-slate-900/80 border border-purple-500/30 backdrop-blur-2xl text-center relative overflow-hidden shadow-2xl">
         <div class="relative z-10 max-w-xl mx-auto space-y-4">
           <h2 class="text-2xl md:text-4xl font-black text-white tracking-tight">Ready to Master Your Expenses?</h2>
-          <p class="text-xs md:text-sm text-purple-200">Bina kisi fee ya subscription ke abhi direct web application open karein.</p>
+          <p class="text-xs md:text-sm text-purple-200">Abhi direct web application open karein aur apna hisab-kitab shuru karein.</p>
           <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
             <button onclick="showAppWorkspace()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-purple-600/40 active:scale-95 transition">
               Launch Web App 🚀
@@ -474,7 +469,7 @@
       </div>
     </section>
 
-    <!-- ==================== PROFESSIONAL FOOTER ==================== -->
+    <!-- PROFESSIONAL FOOTER -->
     <footer class="max-w-6xl mx-auto px-6 pt-12 pb-8 border-t border-slate-200/50 dark:border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
       <div>
         <p class="font-bold text-slate-700 dark:text-slate-300">Expense Tracker • Native v2.9</p>
@@ -550,6 +545,7 @@
           <button onclick="exportToExcelCSV()" class="w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl font-extrabold text-xs transition flex items-center justify-center gap-2">
             <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
             <span>Download Excel (CSV)</span>
+            <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md bg-amber-400/20 text-amber-600 dark:text-amber-300 border border-amber-400/30">PRO</span>
           </button>
         </div>
       </div>
@@ -557,8 +553,8 @@
 
     <div class="flex-1 flex flex-col min-w-0">
       
-      <!-- MCB TOP HERO HEADER (Fix 2: Removed Duplicate Headers & Added Safe Area Padding) -->
-      <div id="mcbHeaderContainer" class="md:hidden mcb-curved-banner rounded-b-[40px] pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-7 px-4 shadow-2xl relative overflow-hidden transition-all duration-300 z-10">
+      <!-- MCB TOP HERO HEADER -->
+      <div id="mcbHeaderContainer" class="md:hidden mcb-curved-banner rounded-b-[40px] pb-7 px-4 shadow-2xl relative overflow-hidden transition-all duration-300 z-10">
         
         <!-- TOP ROW: Lang, Dynamic User Name, Theme -->
         <div class="flex items-center justify-between mb-4 relative z-20">
@@ -660,13 +656,14 @@
           </div>
         </div>
       </div>
-<!-- Main Canvas Area -->
+
+      <!-- Main Canvas Area -->
       <main id="mainCanvasArea" class="flex-1 p-4 md:p-8 pb-32 md:pb-8 max-w-5xl w-full mx-auto overflow-y-auto no-scrollbar pt-[calc(1rem+env(safe-area-inset-top,0px))] md:pt-8">
 
         <!-- VIEW 1: DASHBOARD -->
         <div id="viewDashboard" class="space-y-5">
           
-          <!-- AI ADVISOR CARD (NEW FEATURE) -->
+          <!-- AI ADVISOR CARD -->
           <div class="p-4 rounded-3xl bg-gradient-to-tr from-purple-50 to-indigo-50 dark:from-purple-900/10 dark:to-indigo-900/10 border border-purple-100 dark:border-purple-500/20 shadow-sm relative overflow-hidden">
             <div class="flex items-center justify-between mb-2.5">
               <div class="flex items-center gap-2">
@@ -682,6 +679,7 @@
             </div>
             <p id="aiAdvisorMessage" class="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed"></p>
           </div>
+
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div class="md:col-span-2 rounded-3xl app-card p-6 flex flex-col justify-between relative overflow-hidden transition-all">
               <div class="flex justify-between items-center text-xs">
@@ -836,14 +834,15 @@
             </div>
           </div>
         </div>
-        <!-- VIEW 3: TRANSACTIONS RECORD -->
+<!-- VIEW 3: TRANSACTIONS RECORD -->
         <div id="viewTransactions" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
             <div class="flex items-center gap-3">
               <h2 id="lblAllTransactions" class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">All Book Transactions</h2>
-              <button onclick="exportToExcelCSV()" class="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold rounded-lg border border-emerald-200 dark:border-emerald-500/20 flex items-center gap-1 transition">
+              <button onclick="exportToExcelCSV()" class="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold rounded-lg border border-emerald-200 dark:border-emerald-500/20 flex items-center gap-1.5 transition active:scale-95">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                 <span>Export CSV</span>
+                <span class="px-1 py-0.5 text-[8px] font-black uppercase rounded bg-amber-400/20 text-amber-600 dark:text-amber-300">PRO</span>
               </button>
             </div>
             
@@ -889,48 +888,50 @@
               </div>
 
               <div>
-
                 <p class="text-[10px] text-slate-400 font-semibold flex items-center gap-1.5 mt-0.5">
                   <span>Tap circle to change photo</span>
                   <button id="btnRemoveDp" onclick="removeProfileDp(event)" class="hidden text-[10px] text-rose-500 font-bold hover:underline">Remove DP</button>
                 </p>
               </div>
             </div>
-<div class="space-y-3">
-  <!-- EXPLORE DEMO EXPERIENCE -->
-  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
-    <div class="flex-1">
-      <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Explore Demo Experience</span>
-      <span class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-tight">Load sample records & learn smart tracking</span>
-    </div>
-    <button onclick="openDemoModal()" class="shrink-0 px-4 py-2 rounded-xl bg-purple-600 text-white font-extrabold text-xs">
-      Demo
-    </button>
-  </div>
 
-  <!-- CLOUD BACKUP ACCOUNT -->
-  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
-    <div class="flex-1">
-      <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Cloud Backup Account</span>
-      <span id="settingsUserDisplay" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mt-0.5 leading-tight">Offline Guest Mode</span>
-    </div>
-    <button onclick="openAuthModal()" id="btnSettingsAuthAction" class="shrink-0 px-4 py-2 rounded-xl bg-purple-600 text-white font-extrabold text-xs">
-      Connect
-    </button>
-  </div>
+            <!-- CHANGE 1: Purple Text Style (No Background Color) Matching AI Financial Advisor -->
+            <div class="space-y-3">
+              <!-- EXPLORE DEMO EXPERIENCE -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
+                <div class="flex-1">
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Explore Demo Experience</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-tight">Load sample records & learn smart tracking</span>
+                </div>
+                <button onclick="openDemoModal()" class="shrink-0 px-2 py-1.5 bg-transparent text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:opacity-80 active:scale-95 transition">
+                  Demo
+                </button>
+              </div>
 
-  <!-- INVITE FRIENDS & FAMILY -->
-  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
-    <div class="flex-1">
-      <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Invite Friends & Family</span>
-      <span class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-tight">Share download link via WhatsApp</span>
-    </div>
-    <button onclick="shareApp()" class="shrink-0 px-4 py-2 rounded-xl bg-purple-600 text-white font-extrabold text-xs flex items-center gap-1.5">
-      <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-      Invite
-    </button>
-  </div>
-</div>
+              <!-- CLOUD BACKUP ACCOUNT -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
+                <div class="flex-1">
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Cloud Backup Account</span>
+                  <span id="settingsUserDisplay" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mt-0.5 leading-tight">Offline Guest Mode</span>
+                </div>
+                <button onclick="openAuthModal()" id="btnSettingsAuthAction" class="shrink-0 px-2 py-1.5 bg-transparent text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:opacity-80 active:scale-95 transition">
+                  Connect Account
+                </button>
+              </div>
+
+              <!-- INVITE FRIENDS & FAMILY -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
+                <div class="flex-1">
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Invite Friends & Family</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-tight">Share download link via WhatsApp</span>
+                </div>
+                <button onclick="shareApp()" class="shrink-0 px-2 py-1.5 bg-transparent text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:opacity-80 active:scale-95 transition flex items-center gap-1.5">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                  <span>Invite Link</span>
+                </button>
+              </div>
+            </div>
+
             <div>
               <label id="lblCurrencySelector" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Select Currency</label>
               <select id="settingCurrencySelect" onchange="changeCurrency(this.value)" class="w-full bg-slate-50 dark:bg-[#11131f] border border-slate-200 dark:border-white/10 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:border-purple-500">
@@ -956,7 +957,7 @@
             </button>
 
             <!-- Wipe Records Button -->
-            <button onclick="openWipeDateModal()" id="btnWipe" class="w-full py-2.5 bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5">
+            <button onclick="openWipeDateModal()" id="btnWipe" class="w-full py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
               <span>Wipe Book Records by Date</span>
             </button>
@@ -1003,7 +1004,6 @@
     </div>
   </div>
 <!-- MODAL: ADD RECORD (ALL 8 CATEGORIES GRID + SMART OCR RECEIPT SCANNER) -->
-  <!-- Fix 4 Applied: Modal background changed from solid white to transparent dark (bg-black/75) -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end md:items-center justify-center md:p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#11131f] rounded-t-[32px] md:rounded-3xl p-6 border-t md:border border-slate-200/80 dark:border-white/10 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center mb-4">
@@ -1016,18 +1016,18 @@
       </div>
       <!-- Modern Purple Pill Voice Button -->
       <div class="mb-4">
-        <button 
+       <button 
           type="button" 
           id="btnVoiceAdd"
           onclick="startVoiceExpense()" 
           class="w-full flex items-center justify-between px-4 py-3 rounded-full bg-purple-50 hover:bg-purple-100/80 dark:bg-[#251b45] dark:hover:bg-[#2e2154] border-2 border-purple-500/70 text-purple-700 dark:text-purple-200 transition-all duration-200 shadow-sm active:scale-[0.98]">
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2.5">
             <span class="text-base text-purple-600 dark:text-purple-300">🎙️</span>
             <span id="voiceBtnText" class="text-xs font-bold tracking-wide">Add with Voice</span>
+            <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md bg-amber-400/20 text-amber-600 dark:text-amber-300 border border-amber-400/30">PRO</span>
           </div>
           <span class="text-[10px] font-medium opacity-70 bg-purple-200/60 dark:bg-purple-900/60 text-purple-800 dark:text-purple-300 px-2 py-0.5 rounded-full">Tap & Speak</span>
         </button>
-      </div>
       <div class="bg-slate-50 dark:bg-black/30 rounded-2xl p-4 border border-slate-200/70 dark:border-white/5 mb-4 text-center">
         <span id="lblEnterAmount" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">ENTER AMOUNT</span>
         <div class="flex items-center justify-center gap-1.5">
@@ -1091,12 +1091,12 @@
           <button id="btnClearReceipt" onclick="clearReceiptPhoto()" class="hidden text-[10px] text-rose-500 font-bold hover:underline">Remove</button>
         </div>
         <div class="flex flex-col gap-2">
-          <label class="border-2 border-dashed border-purple-400/50 dark:border-purple-500/30 rounded-2xl p-3 flex items-center justify-center gap-2 cursor-pointer bg-purple-50/50 dark:bg-purple-500/5 hover:bg-purple-100/50 dark:hover:bg-purple-500/10 transition">
+         <label onclick="if(!isProUser()){ event.preventDefault(); openProSubModal(); showToast('Bill Scan requires PRO Subscription 👑'); }" class="border-2 border-dashed border-purple-400/50 dark:border-purple-500/30 rounded-2xl p-3 flex items-center justify-center gap-2 cursor-pointer bg-purple-50/50 dark:bg-purple-500/5 hover:bg-purple-100/50 dark:hover:bg-purple-500/10 transition">
             <i data-lucide="scan-line" class="w-4 h-4 text-purple-600 dark:text-purple-400 animate-pulse"></i>
             <span id="ocrStatusText" class="text-xs font-bold text-purple-700 dark:text-purple-300">Scan Bill / Auto-Fill Amount</span>
+            <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md bg-amber-400/20 text-amber-600 dark:text-amber-300 border border-amber-400/30">PRO</span>
             <input type="file" id="receiptFileInput" accept="image/*" onchange="handleSmartReceiptScan(event)" class="hidden">
           </label>
-          <img id="receiptPreviewImg" class="hidden w-full h-24 rounded-xl object-cover border border-slate-200 dark:border-white/10" alt="Receipt">
         </div>
       </div>
 
@@ -1226,13 +1226,53 @@
           <span>LOAD SAMPLE TEST DATA</span>
         </button>
         <button onclick="dismissAndZeroDemo()" id="btnGotItDismiss" class="w-full py-2.5 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl">
-          Got It, Start Fresh
+          Let's Fresh Start (Restore My Data)
         </button>
       </div>
     </div>
   </div>
 
-  <!-- DRAWER: KHARCHABOOKS (WITH SAFE AREA & BACKDROP CLICK TO CLOSE) -->
+  <!-- MODAL: PRO SUBSCRIPTION PAYWALL (FOR CSV EXPORT) -->
+  <div id="proSubModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm app-card rounded-3xl p-6 relative shadow-2xl">
+      <button onclick="closeProSubModal()" class="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-400">✕</button>
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-purple-600 text-white flex items-center justify-center mb-3 shadow-lg shadow-purple-600/30">
+        <i data-lucide="crown" class="w-6 h-6"></i>
+      </div>
+
+      <span class="text-[10px] font-black uppercase tracking-widest text-amber-500">PRO FEATURE</span>
+      <h3 class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">Unlock Excel / CSV Export</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+        CSV / Excel report export sirf <strong>Paid Subscription (PRO)</strong> users ke liye available hai. Upgrade kar ke unlimited CSV reports aur unlimited AI scans hasil karein.
+      </p>
+
+      <div class="mt-4 p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/20 space-y-1.5 text-xs">
+        <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+          <span>Unlimited Excel / CSV Sheet Exports</span>
+        </div>
+        <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+          <span>Unlimited AI Voice & Bill Scanning</span>
+        </div>
+      </div>
+
+      <div class="mt-5 space-y-2">
+        <button onclick="openProWhatsAppUpgrade()" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-purple-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Subscribe to PRO</span>
+        </button>
+        <div class="flex gap-2 pt-1">
+          <input type="text" id="proActivationCodeInput" placeholder="Have activation key?" class="flex-1 bg-slate-50 dark:bg-[#08090d] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-purple-500">
+          <button onclick="verifyProActivationCode()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-white font-extrabold text-xs active:scale-95 transition">
+            Unlock
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: KHARCHABOOKS -->
   <div id="booksDrawer" onclick="closeBooksDrawer()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex justify-start">
     <div onclick="event.stopPropagation()" class="fixed left-0 top-0 w-4/5 max-w-xs mcb-drawer-gradient h-[100dvh] max-h-[100dvh] overflow-y-auto p-5 flex flex-col justify-between text-white shadow-2xl">
       <div>
@@ -1288,7 +1328,13 @@
         navigator.serviceWorker.register('sw.js').catch(() => {});
       });
     }
+function syncStatusBarTheme(isDark) {
+  const metaTheme = document.getElementById('themeColorMeta');
+  if (!metaTheme) return;
 
+  // Top purple header/card ke hisaab se colors
+  metaTheme.setAttribute('content', isDark ? '#1e0b36' : '#4c1d95');
+}
     let appAudioCtx = null;
     function playTactileUiSound() {
       try {
@@ -1417,9 +1463,12 @@
     const AUTH_KEY = 'EXPENSE_TRACKER_AUTH_USER';
     const DP_KEY = 'EXPENSE_TRACKER_USER_DP';
     const BALANCE_PRIVACY_KEY = 'EXPENSE_TRACKER_BALANCE_HIDDEN';
+    const DEMO_BACKUP_KEY = 'EXPENSE_TRACKER_DEMO_USER_BACKUP_V1';
+    const PRO_SUB_KEY = 'EXPENSE_TRACKER_PRO_ACTIVE_V1';
 
     let currentUser = JSON.parse(localStorage.getItem(AUTH_KEY)) || null;
-    let isDemoLoaded = false;
+    let isDemoLoaded = !!localStorage.getItem(DEMO_BACKUP_KEY);
+    let currentActiveTab = 'dashboard';
     let attachedReceiptBase64 = null;
     let myChartInstance = null;
     let myLineChartInstance = null;
@@ -1446,6 +1495,34 @@
     let modalSelectedCategory = 'Food/Drink';
     let modalCategoryIcon = '🍔';
     let currentFilterCat = 'all';
+
+    // CHANGE 3: Unified Native Status Bar Sync (iPhone + Android, Light & Dark)
+    function updateNativeStatusBar() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const appSection = document.getElementById('mainAppSection');
+      const isAppOpen = appSection && appSection.style.display !== 'none';
+      const isMobile = window.innerWidth < 768;
+
+      let barColor = isDark ? '#08090d' : '#F6F8FC';
+      let iosStyle = isDark ? 'black-translucent' : 'default';
+
+      // On mobile dashboard, the top banner is deep purple (#1e1b4b) in both light & dark modes
+      if (isAppOpen && isMobile && currentActiveTab === 'dashboard') {
+        barColor = '#1e1b4b';
+        iosStyle = 'black-translucent';
+      }
+
+      const meta = document.getElementById('themeMeta');
+      if (meta) meta.setAttribute('content', barColor);
+
+      const iosMeta = document.getElementById('iosStatusBarMeta');
+      if (iosMeta) iosMeta.setAttribute('content', iosStyle);
+
+      const fill = document.getElementById('nativeStatusBarFill');
+      if (fill) fill.style.backgroundColor = barColor;
+    }
+
+    window.addEventListener('resize', updateNativeStatusBar);
 
     const i18n = {
       en: { 
@@ -1576,6 +1653,7 @@
     }
 
     function switchTab(tabId) {
+      currentActiveTab = tabId;
       ['viewDashboard', 'viewCalendar', 'viewTransactions', 'viewSettings'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
@@ -1603,9 +1681,9 @@
         }
       });
 
-      if (tabId === 'dashboard') {
-        renderChart();
-      }
+      updateNativeStatusBar();
+
+      if (tabId === 'dashboard') renderChart();
       if (tabId === 'calendar') renderCalendar();
       if (tabId === 'transactions') renderFullLedger();
       if (tabId === 'settings') {
@@ -1618,8 +1696,7 @@
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       if (window.lucide) lucide.createIcons();
     }
-
-   function clearReceiptPhoto() {
+function clearReceiptPhoto() {
       attachedReceiptBase64 = null;
       const fileInput = document.getElementById('receiptFileInput');
       if (fileInput) fileInput.value = '';
@@ -1635,29 +1712,69 @@
     }
 
     // ==========================================
-    // PREMIUM AI MODULE (FREEMIUM MODEL)
+    // PRO SUBSCRIPTION & GEMINI AI MODULE
     // ==========================================
+    const DAILY_FREE_AI_LIMIT = 3;
 
-    const DAILY_FREE_AI_LIMIT = 3; // Din mein 3 dafa auto-add free hai
+    function isProUser() {
+      return localStorage.getItem(PRO_SUB_KEY) === 'true';
+    }
+
+    function openProSubModal() {
+      const m = document.getElementById('proSubModal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.style.setProperty('display', 'flex', 'important');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeProSubModal() {
+      const m = document.getElementById('proSubModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.style.setProperty('display', 'none', 'important');
+      }
+    }
+
+    function openProWhatsAppUpgrade() {
+      const msg = encodeURIComponent("Assalam o Alaikum! I want to subscribe to Expense Tracker PRO for CSV Export & Unlimited AI.");
+      window.open(`https://wa.me/923145230999?text=${msg}`, '_blank');
+    }
+
+    function verifyProActivationCode() {
+      const input = document.getElementById('proActivationCodeInput');
+      const code = (input ? input.value : '').trim().toUpperCase();
+      // Valid activation keys (you can change/add keys anytime)
+      const validKeys = ['ETPRO2026', 'ZEESHANPRO', 'PROUNLOCK'];
+      if (validKeys.includes(code)) {
+        localStorage.setItem(PRO_SUB_KEY, 'true');
+        if (input) input.value = '';
+        closeProSubModal();
+        showToast("🎉 PRO Subscription Activated! CSV Export unlocked.");
+      } else {
+        showToast("Invalid activation key. Contact support on WhatsApp.");
+      }
+    }
 
     function getAILimitStatus() {
       const today = new Date().toISOString().split('T')[0];
       let usage = JSON.parse(localStorage.getItem('ET_AI_USAGE')) || { date: today, count: 0 };
       if (usage.date !== today) {
-        usage = { date: today, count: 0 }; // Naye din ke liye reset
+        usage = { date: today, count: 0 };
       }
       return usage;
     }
 
     function consumeAILimit() {
+      if (isProUser()) return;
       let usage = getAILimitStatus();
       usage.count++;
       localStorage.setItem('ET_AI_USAGE', JSON.stringify(usage));
     }
 
     function isAILimitExceeded() {
-      let usage = getAILimitStatus();
-      return usage.count >= DAILY_FREE_AI_LIMIT;
+      return !isProUser();
     }
 
     function speakAI(text, callback) {
@@ -1672,6 +1789,28 @@
       }
     }
 
+    // CHANGE 5: Fixed Gemini API Helper (Calls /api/gemini backend securely)
+    async function callGeminiBackend(prompt, imageBase64 = null, mimeType = 'image/jpeg') {
+      const response = await fetch('/api/gemini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: prompt,
+          image: imageBase64,
+          mimeType: mimeType
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok || data.error) {
+        throw new Error(data.error?.message || data.error || 'Gemini API request failed');
+      }
+
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Empty AI response');
+      return text;
+    }
+
     async function handleSmartReceiptScan(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -1680,7 +1819,8 @@
         const limitMsg = "Apki limit khatam hogai hai, aap paid subscription le kar bill scan kar ke unlimited expense generate krwa sakte hain.";
         showToast("⚠️ Subscription Required");
         speakAI(limitMsg);
-        e.target.value = ''; // Reset
+        openProSubModal();
+        e.target.value = '';
         return;
       }
 
@@ -1696,52 +1836,35 @@
         if (prev) { prev.src = attachedReceiptBase64; prev.classList.remove('hidden'); }
         if (cBtn) cBtn.classList.remove('hidden');
 
-        consumeAILimit(); // Limit minus ho gayi
-
         try {
           const rawBase64 = attachedReceiptBase64.split(',')[1];
           const mimeType = attachedReceiptBase64.split(';')[0].split(':')[1] || 'image/jpeg';
 
           const prompt = `Read this receipt carefully. 
           Return ONLY valid JSON matching this structure:
-          {"storeName": "Name of shop", "totalAmount": 0, "category": "Food"}
+          {"storeName": "Name of shop", "totalAmount": 0, "category": "Food/Drink"}
           Categories allowed: Food/Drink, Fuel, Bills, Transport, Shopping, Groceries, Health, Other.
-          Pure JSON only.`;
+          Pure JSON only without markdown.`;
 
-          const aiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: mimeType, data: rawBase64 } }
-                ]
-              }]
-            })
-          });
-
-          const aiData = await aiResponse.json();
-          const rawText = aiData.candidates[0].content.parts[0].text;
+          const rawText = await callGeminiBackend(prompt, rawBase64, mimeType);
           const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
+
+          consumeAILimit();
 
           const amtEl = document.getElementById('modalAmountInput');
           const ttlEl = document.getElementById('modalTitleInput');
 
           if (amtEl && parsed.totalAmount) amtEl.value = parsed.totalAmount;
           if (ttlEl && parsed.storeName) ttlEl.value = parsed.storeName;
-          
-          if (parsed.category) {
-             selectCategory(parsed.category, '✨');
-          }
+          if (parsed.category) selectCategory(parsed.category, '✨');
 
           if (statusTxt) statusTxt.textContent = "Scan Complete!";
           showToast(`Scanned: ${parsed.storeName || 'Bill'} - Rs ${parsed.totalAmount || 0}`);
-          speakAI(`Bill scan ho gaya hai. Amount hai ${parsed.totalAmount} rupe.`);
+          speakAI(`Bill scan ho gaya hai. Amount hai ${parsed.totalAmount || 0} rupe.`);
         } catch (err) {
           console.error("AI Scan Error:", err);
           if (statusTxt) statusTxt.textContent = "Manual Entry";
-          showToast("Could not scan cleanly, please enter manually.");
+          showToast("AI Scan failed. Please check API key or enter manually.");
         }
       };
       reader.readAsDataURL(file);
@@ -1768,6 +1891,11 @@
     }
 
     function startVoiceExpense() {
+      if (!isProUser()) {
+        openProSubModal();
+        showToast("Voice AI requires PRO Subscription 👑");
+        return;
+      }
       const voiceBtn = document.getElementById('voiceBtnText');
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -1778,7 +1906,6 @@
 
       if (voiceBtn) voiceBtn.textContent = "AI is speaking...";
       speakAI("Yes how may i help you?", () => {
-        
         const recognition = new SpeechRecognition();
         recognition.lang = settings.language === 'ur' ? 'ur-PK' : 'hi-IN';
         recognition.interimResults = false;
@@ -1794,7 +1921,6 @@
 
           const lowerText = spokenText.toLowerCase();
 
-          // --- FREE LOCAL COMMANDS (IN PAR LIMIT NAHI KATEGI) ---
           if (lowerText.includes("kis ne banaya") || lowerText.includes("creator") || lowerText.includes("kisne banaya")) {
             const replyMsg = "Zeeshan create this app and program me you can contact him at zero three one four, five two three, zero nine nine nine.";
             showToast("Creator: Zee Digital"); speakAI(replyMsg);
@@ -1820,18 +1946,15 @@
             showToast(replyMsg); speakAI(replyMsg);
             if (voiceBtn) voiceBtn.textContent = "Add with Voice"; return;
           }
-
-          // --- EXPENSE ADDITION (API CALL - USES DAILY LIMIT) ---
           else {
             if (isAILimitExceeded()) {
               const limitMsg = "Apki limit khatam hogai hai, aap paid subscription le kar bol kar unlimited expense generate krwa sakte hain.";
               showToast("⚠️ Subscription Required");
               speakAI(limitMsg);
+              openProSubModal();
               if (voiceBtn) voiceBtn.textContent = "Add with Voice";
               return;
             }
-
-            consumeAILimit(); // Limit me se 1 minus ho gaya
 
             const prompt = `Extract expense/income details from this sentence: "${spokenText}".
             Return ONLY pure JSON matching this exact schema:
@@ -1841,22 +1964,17 @@
             Do NOT wrap in markdown or backticks. Valid JSON only.`;
 
             try {
-              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-              });
-
-              const data = await res.json();
-              const rawText = data.candidates[0].content.parts[0].text;
+              const rawText = await callGeminiBackend(prompt);
               const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
+
+              consumeAILimit();
 
               const currentBook = getActiveBook();
               const now = new Date();
               const newTx = {
                 id: Date.now(),
                 title: parsed.note || parsed.category,
-                amount: parsed.amount || 0,
+                amount: Number(parsed.amount) || 0,
                 type: parsed.type || 'expense',
                 category: parsed.category || 'Other',
                 icon: parsed.type === 'income' ? '💰' : '✨',
@@ -1870,13 +1988,13 @@
               persist();
               closeAddModal();
 
-              const confirmMsg = `Aapke ${parsed.amount} rupe ${parsed.type === 'expense' ? 'expense' : 'income'} main add kar diye gaye hain.`;
+              const confirmMsg = `Aapke ${newTx.amount} rupe ${newTx.type === 'expense' ? 'expense' : 'income'} main add kar diye gaye hain.`;
               showToast(confirmMsg);
               speakAI(confirmMsg);
 
             } catch (err) {
               console.error("Gemini Error:", err);
-              showToast("AI ko samajh nahi aaya. Please try again.");
+              showToast("Error: " + err.message);
             } finally {
               if (voiceBtn) voiceBtn.textContent = "Add with Voice";
             }
@@ -1993,9 +2111,8 @@
           const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
             redirectTo: window.location.origin
           });
-          if (error) {
-            showToast(error.message);
-          } else {
+          if (error) showToast(error.message);
+          else {
             showToast("Password reset link sent! Check your inbox.");
             toggleForgotPasswordView(false);
           }
@@ -2105,9 +2222,19 @@
       persist();
       showToast("Transaction saved to book!");
     }
-
+// CHANGE 2: Demo Mode Backup & Restore (Never lose user's real data)
     function injectZeeshanDemoRecords() {
       const currentBook = getActiveBook();
+
+      // Backup user's real data only if not already in demo mode
+      if (!isDemoLoaded) {
+        const backupPayload = {
+          bookId: currentBook.id,
+          transactions: JSON.parse(JSON.stringify(currentBook.transactions || []))
+        };
+        localStorage.setItem(DEMO_BACKUP_KEY, JSON.stringify(backupPayload));
+      }
+
       const todayStr = new Date().toISOString().split('T')[0];
       const todayFormatted = new Date().toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -2124,15 +2251,27 @@
       persist();
       showAppWorkspace();
       switchTab('dashboard');
-      showToast("Sample demo data loaded! Live dashboard updated.");
+      showToast("Demo data loaded! Your real data is safely hidden.");
     }
 
     function dismissAndZeroDemo() {
-      if (isDemoLoaded) {
-        const currentBook = getActiveBook();
-        currentBook.transactions = [];
+      const rawBackup = localStorage.getItem(DEMO_BACKUP_KEY);
+      if (isDemoLoaded || rawBackup) {
+        if (rawBackup) {
+          try {
+            const backup = JSON.parse(rawBackup);
+            const targetBook = state.books.find(b => b.id === backup.bookId) || getActiveBook();
+            targetBook.transactions = Array.isArray(backup.transactions) ? backup.transactions : [];
+          } catch (e) {
+            getActiveBook().transactions = [];
+          }
+          localStorage.removeItem(DEMO_BACKUP_KEY);
+        } else {
+          getActiveBook().transactions = [];
+        }
         isDemoLoaded = false;
         persist();
+        showToast("Demo closed! Your original data has been restored.");
       }
       closeDemoModal();
       switchTab('dashboard');
@@ -2347,7 +2486,6 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // DRAWER RENDERING (LOCKED DEFAULT BOOKS + DELETE TRASH ICON FOR CUSTOM BOOKS)
     function renderBooksDrawer() {
       const list = document.getElementById('booksListContainer');
       if (!list) return;
@@ -2492,7 +2630,6 @@
       }
     }
 
-    // AI ADVISOR LOGIC
     function updateAIAdvisor(catTotals, totalOut) {
       const advBox = document.getElementById('aiAdvisorMessage');
       if (!advBox) return;
@@ -2643,8 +2780,7 @@
       renderAuthUI();
       if (window.lucide) lucide.createIcons();
     }
-
-    function renderChart() {
+function renderChart() {
       const ctx = document.getElementById('categoryChart');
       if (!ctx || typeof Chart === 'undefined') return;
 
@@ -2823,7 +2959,6 @@
       const iconM = document.getElementById('themeIcon');
       const iconD = document.getElementById('themeIconDesktop');
       const iconLanding = document.getElementById('landingThemeIcon');
-      const meta = document.getElementById('themeMeta');
 
       if (t === 'dark') {
         document.documentElement.classList.add('dark');
@@ -2831,40 +2966,34 @@
         if (iconM) iconM.setAttribute('data-lucide', 'sun');
         if (iconD) iconD.setAttribute('data-lucide', 'sun');
         if (iconLanding) iconLanding.setAttribute('data-lucide', 'sun');
-        if (meta) meta.setAttribute('content', '#1e1b4b');
       } else {
         document.documentElement.classList.remove('dark');
         document.body.classList.remove('dark');
         if (iconM) iconM.setAttribute('data-lucide', 'moon');
         if (iconD) iconD.setAttribute('data-lucide', 'moon');
         if (iconLanding) iconLanding.setAttribute('data-lucide', 'moon');
-        if (meta) meta.setAttribute('content', '#F6F8FC');
       }
+
+      updateNativeStatusBar();
       if (window.lucide) lucide.createIcons();
       if (typeof renderChart === 'function') renderChart();
     }
+syncStatusBarTheme(document.documentElement.classList.contains('dark'));
+    function toggleTheme() {
+      document.documentElement.classList.add('no-transitions');
+      const isDark = document.documentElement.classList.toggle('dark');
+      const newTheme = isDark ? 'dark' : 'light';
+      
+      settings.theme = newTheme;
+      localStorage.setItem('theme', newTheme);
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 
-  function toggleTheme() {
-  document.documentElement.classList.add('no-transitions');
-  const isDark = document.documentElement.classList.toggle('dark');
-  const newTheme = isDark ? 'dark' : 'light';
-  
-  settings.theme = newTheme;
-  localStorage.setItem('theme', newTheme);
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-  
-  // Dynamic status bar meta color update for light and dark modes
-  const meta = document.getElementById('themeMeta');
-  if (meta) {
-    meta.setAttribute('content', isDark ? '#1e1b4b' : '#1e1b4b');
-  }
-
-  applyTheme(newTheme);
-  
-  requestAnimationFrame(() => {
-    document.documentElement.classList.remove('no-transitions');
-  });
-}
+      applyTheme(newTheme);
+      
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('no-transitions');
+      });
+    }
 
     function cycleLanguage() {
       settings.language = (settings.language === 'en') ? 'ur' : 'en';
@@ -2933,7 +3062,14 @@
       }
     }
 
+    // CHANGE 4: Paid Subscription Paywall on CSV Export
     function exportToExcelCSV() {
+      if (!isProUser()) {
+        openProSubModal();
+        showToast("CSV Export requires a PRO Subscription 👑");
+        return;
+      }
+
       const currentBook = getActiveBook();
       if (!currentBook.transactions || currentBook.transactions.length === 0) {
         showToast("Please add transactions first to generate an Excel sheet!");
@@ -2960,6 +3096,7 @@
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
+      showToast("CSV Report downloaded! 📊");
     }
 
     async function shareInviteLink() {
@@ -3166,30 +3303,31 @@
       updateTopBarUserName();
     }
 
-   window.addEventListener('DOMContentLoaded', () => {
-        initTheme();
-        applyLanguage();
-        renderProfileDp();
-        verifyAppModePersistence();
-        renderAuthUI();
-        updateTopBarUserName();
-        if (window.lucide) lucide.createIcons();
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      applyLanguage();
+      renderProfileDp();
+      verifyAppModePersistence();
+      renderAuthUI();
+      updateTopBarUserName();
+      updateNativeStatusBar();
+      if (window.lucide) lucide.createIcons();
     });
 
     async function shareApp() {
-        if (navigator.share) {
-            try {
-                await navigator.share({
-                    title: 'Tracking Expenses by Zeeshan Ali Khan',
-                    text: 'Expense Tracker created by zee',
-                    url: window.location.href
-                });
-            } catch (err) {
-                console.log('Share cancelled');
-            }
-        } else {
-            alert('Share feature is mobile par support nahi kar raha.');
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Tracking Expenses by Zeeshan Ali Khan',
+            text: 'Expense Tracker created by zee',
+            url: window.location.href
+          });
+        } catch (err) {
+          console.log('Share cancelled');
         }
+      } else {
+        shareInviteLink();
+      }
     }
   </script>
 </body>
