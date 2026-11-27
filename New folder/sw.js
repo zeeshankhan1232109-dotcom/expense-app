@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expense-tracker-v8';
+const CACHE_NAME = 'expense-tracker-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -29,6 +29,7 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (e.request.url.includes('/api/')) return;
   e.respondWith(
     caches.match(e.request).then((res) => res || fetch(e.request).catch(() => caches.match('./index.html')))
   );
