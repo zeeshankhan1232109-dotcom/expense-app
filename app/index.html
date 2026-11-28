@@ -1380,36 +1380,50 @@ function syncStatusBarTheme(isDark) {
 
       if (btn) btn.disabled = true;
 
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          localStorage.setItem('EXPENSE_TRACKER_PWA_INSTALLED', 'true');
-          showToast("App installed successfully! 🎉");
-          setTimeout(() => { showAppWorkspace(); }, 1200);
-        } else {
-          showAppWorkspace();
-        }
-        deferredPrompt = null;
-        if (btn) {
-          btn.disabled = false;
+      const openWorkspaceSafely = () => {
+        try {
+          if (typeof showAppWorkspace === 'function') {
+            showAppWorkspace();
+          }
+        } catch (err) {
+          console.error('showAppWorkspace error:', err);
+        } finally {
+          if (btn) btn.disabled = false;
           if (textSpan) textSpan.textContent = originalText;
         }
-      } else {
-        setTimeout(() => {
-          if (btn) {
-            btn.disabled = false;
-            if (textSpan) textSpan.textContent = originalText;
-          }
-          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-          if (isIOS) {
-            showAppWorkspace();
-            alert("To add to iPhone Home Screen:\n1. Tap the Share icon below\n2. Select 'Add to Home Screen' 📲");
+      };
+
+      try {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            localStorage.setItem('EXPENSE_TRACKER_PWA_INSTALLED', 'true');
+            if (typeof showToast === 'function') {
+              showToast("App installed successfully! 🎉");
+            }
+            setTimeout(openWorkspaceSafely, 800);
           } else {
-            showToast("Opening workspace... Add to Home screen from browser menu (⋮)");
-            showAppWorkspace();
+            openWorkspaceSafely();
           }
-        }, 800);
+          deferredPrompt = null;
+        } else {
+          setTimeout(() => {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            if (isIOS) {
+              openWorkspaceSafely();
+              alert("To add to iPhone Home Screen:\n1. Tap the Share icon below\n2. Select 'Add to Home Screen' 📲");
+            } else {
+              if (typeof showToast === 'function') {
+                showToast("Opening workspace... Add to Home screen from browser menu (⋮)");
+              }
+              openWorkspaceSafely();
+            }
+          }, 500);
+        }
+      } catch (e) {
+        console.error('triggerInstallAction error:', e);
+        openWorkspaceSafely();
       }
     }
 
