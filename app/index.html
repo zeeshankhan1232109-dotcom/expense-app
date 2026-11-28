@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  
+
   <!-- Native iOS & Android Status Bar Config -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="iosStatusBarMeta">
@@ -14,8 +14,7 @@
   <link rel="icon" type="image/png" href="app-icon.png">
   <link rel="apple-touch-icon" href="app-icon.png">
 
-  <!-- Tailwind CSS -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
+  <!-- Tailwind CSS (v3 single load to avoid v2/v3 dark-mode clash) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -37,7 +36,28 @@
           }
         }
       }
-    }
+    };
+
+    // Sync Android themeMeta and iOS status bar style across tabs & themes
+    window.syncPwaStatusBar = function (tabName = 'home', isDark = false) {
+      const themeMeta = document.getElementById('themeMeta');
+      const iosMeta = document.getElementById('iosStatusBarMeta');
+      const onHome = tabName === 'home';
+
+      if (themeMeta) {
+        themeMeta.setAttribute(
+          'content',
+          onHome ? '#1E3A8A' : (isDark ? '#0f172a' : '#F8FAFC')
+        );
+      }
+
+      if (iosMeta) {
+        iosMeta.setAttribute(
+          'content',
+          onHome || isDark ? 'black-translucent' : 'default'
+        );
+      }
+    };
   </script>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -482,8 +502,8 @@
 
     <div class="flex-1 flex flex-col min-w-0">
       
-      <!-- MCB TOP HERO HEADER -->
-      <div id="mcbHeaderContainer" class="md:hidden mcb-curved-banner rounded-b-[40px] pb-7 px-4 shadow-2xl relative overflow-hidden transition-all duration-300 z-10">
+   <!-- MCB TOP HERO HEADER -->
+      <div id="mcbHeaderContainer" style="margin-top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 12px);" class="md:hidden mcb-curved-banner rounded-b-[40px] pb-7 px-4 shadow-2xl relative overflow-hidden transition-all duration-300 z-10">
         
         <!-- TOP ROW: Lang, Dynamic User Name, Theme -->
         <div class="flex items-center justify-between mb-4 relative z-20">
@@ -587,7 +607,7 @@
       </div>
 
       <!-- Main Canvas Area -->
-      <main id="mainCanvasArea" class="flex-1 p-4 md:p-8 pb-32 md:pb-8 max-w-5xl w-full mx-auto overflow-y-auto no-scrollbar pt-[calc(1rem+env(safe-area-inset-top,0px))] md:pt-8">
+      <main id="mainCanvasArea" class="flex-1 p-4 md:p-8 pb-32 md:pb-8 max-w-5xl w-full mx-auto overflow-y-auto no-scrollbar pt-4 md:pt-8">
 
         <!-- VIEW 1: DASHBOARD -->
         <div id="viewDashboard" class="space-y-5">
