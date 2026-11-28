@@ -21,26 +21,34 @@ export default async function handler(req, res) {
             });
         }
 
-        const modelName = 'gemini-3.8-flash';
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+        let lastError = null;
 
-        const apiResponse = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts }]
-                })
+        for (const modelName of models) {
+            const apiResponse = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts }]
+                    })
+                }
+            );
+
+            const data = await apiResponse.json();
+
+            if (apiResponse.ok) {
+                return res.status(200).json(data);
             }
-        );
 
-        const data = await apiResponse.json();
-
-        if (!apiResponse.ok) {
-            return res.status(apiResponse.status).json({ error: data.error?.message || 'Gemini API error' });
+            lastError = { status: apiResponse.status, message: data.error?.message || 'Gemini API error' };
+            if (apiResponse.status !== 404) {
+                break;
+            }
         }
 
-        return res.status(200).json(data);
+        return res.status(lastError?.status || 500).json({ error: lastError?.message || 'Gemini API error' });
 
     } catch (error) {
         return res.status(500).json({ error: error.message });
