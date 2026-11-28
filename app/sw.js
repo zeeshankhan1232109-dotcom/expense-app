@@ -1,5 +1,3 @@
-sw 
-
 const CACHE_NAME = 'expense-tracker-v10';
 const CORE_ASSETS = [
   './',
