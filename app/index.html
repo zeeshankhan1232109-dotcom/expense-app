@@ -1286,11 +1286,14 @@
       });
     }
 
-    function syncStatusBarTheme(isDark) {
-      const metaTheme = document.getElementById('themeColorMeta');
-      if (!metaTheme) return;
-      metaTheme.setAttribute('content', isDark ? '#0f172a' : '#1e3a8a');
-    }
+   function syncStatusBarTheme(isDark) {
+  const metaTheme = document.getElementById('themeColorMeta');
+  if (!metaTheme) return;
+  metaTheme.setAttribute('content', isDark ? '#0f172a' : '#1e3a8a');
+  if (typeof updateNativeStatusBar === 'function') {
+    updateNativeStatusBar();
+  }
+}
 
     let appAudioCtx = null;
     function playTactileUiSound() {
