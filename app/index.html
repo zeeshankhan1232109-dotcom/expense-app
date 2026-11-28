@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="iosStatusBarMeta">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a" id="themeMeta">
+  <meta id="themeColorMeta" name="theme-color" content="#0f172a">
 
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="app-icon.png">
@@ -38,7 +39,6 @@
       }
     };
 
-    // Sync Android themeMeta and iOS status bar style across tabs & themes
     window.syncPwaStatusBar = function (tabName = 'home', isDark = false) {
       const themeMeta = document.getElementById('themeMeta');
       const iosMeta = document.getElementById('iosStatusBarMeta');
@@ -69,7 +69,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
- <style>
+  <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
@@ -116,40 +116,6 @@
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
     }
-
-    /* iPhone / iOS Safari & PWA Layout, Header & Popup Fixes */
-    @supports (-webkit-touch-callout: none) {
-      html,
-      body {
-        width: 100%;
-        max-width: 100vw;
-        min-height: 100dvh;
-        overflow-x: clip;
-        -webkit-text-size-adjust: 100%;
-      }
-
-      #mcbHeaderContainer,
-      .mcb-curved-banner {
-        margin-top: 0 !important;
-        padding-top: calc(var(--sat) + 12px) !important;
-      }
-
-      .modal-overlay,
-      .popup-backdrop,
-      .modal-backdrop,
-      [role="dialog"] {
-        position: fixed !important;
-        inset: 0 !important;
-        padding-top: calc(var(--sat) + 16px) !important;
-        padding-bottom: calc(var(--sab) + 16px) !important;
-        padding-left: calc(var(--sal) + 12px) !important;
-        padding-right: calc(var(--sar) + 12px) !important;
-        overflow-y: auto !important;
-        -webkit-overflow-scrolling: touch;
-        z-index: 10000 !important;
-      }
-    }
-  </style>
 
     /* SAPPHIRE PLATINUM TOP CURVED HEADER */
     .mcb-curved-banner {
@@ -250,8 +216,54 @@
       transition: none !important;
     }
     .urdu-font { font-family: 'Noto Nastaliq Urdu', serif !important; }
+
+    /* iPhone / iOS Safari & PWA Layout, Header & Popup Fixes (Android untouched) */
+    @supports (-webkit-touch-callout: none) {
+      html,
+      body {
+        width: 100%;
+        max-width: 100vw;
+        min-height: 100dvh;
+        overflow-x: clip;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      #mcbHeaderContainer {
+        margin-top: 0 !important;
+        padding-top: calc(var(--sat) + 12px) !important;
+      }
+
+      #addModal,
+      #authModal,
+      #demoModal,
+      #proSubModal,
+      #wipeDateModal {
+        padding-top: calc(var(--sat) + 16px) !important;
+        padding-bottom: calc(var(--sab) + 16px) !important;
+        padding-left: calc(var(--sal) + 12px) !important;
+        padding-right: calc(var(--sar) + 12px) !important;
+        align-items: center !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        z-index: 10000 !important;
+      }
+
+      #addModal > div,
+      #authModal > div,
+      #demoModal > div,
+      #proSubModal > div,
+      #wipeDateModal > div {
+        max-height: calc(100dvh - var(--sat) - var(--sab) - 32px) !important;
+        border-radius: 28px !important;
+        margin: auto !important;
+      }
+
+      #customToastBox {
+        top: calc(var(--sat) + 12px) !important;
+        z-index: 10001 !important;
+      }
+    }
   </style>
-  <meta id="themeColorMeta" name="theme-color" content="#0f172a">
 </head>
 <body class="bg-[#F4F7FB] dark:bg-[#070B14] text-slate-800 dark:text-slate-100 min-h-screen selection:bg-blue-600 selection:text-white antialiased">
   <!-- Dynamic Status Bar Fill for iOS/Android Notch -->
@@ -538,7 +550,7 @@
 
     <div class="flex-1 flex flex-col min-w-0">
       
-   <!-- MCB TOP HERO HEADER -->
+      <!-- MCB TOP HERO HEADER -->
       <div id="mcbHeaderContainer" style="margin-top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 12px);" class="md:hidden mcb-curved-banner rounded-b-[40px] pb-7 px-4 shadow-2xl relative overflow-hidden transition-all duration-300 z-10">
         
         <!-- TOP ROW: Lang, Dynamic User Name, Theme -->
@@ -1322,14 +1334,15 @@
       });
     }
 
-   function syncStatusBarTheme(isDark) {
-  const metaTheme = document.getElementById('themeColorMeta');
-  if (!metaTheme) return;
-  metaTheme.setAttribute('content', isDark ? '#0f172a' : '#1e3a8a');
-  if (typeof updateNativeStatusBar === 'function') {
-    updateNativeStatusBar();
-  }
-}
+    function syncStatusBarTheme(isDark) {
+      const metaTheme = document.getElementById('themeColorMeta');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isDark ? '#0f172a' : '#1e3a8a');
+      }
+      if (typeof updateNativeStatusBar === 'function') {
+        updateNativeStatusBar();
+      }
+    }
 
     let appAudioCtx = null;
     function playTactileUiSound() {
@@ -1536,7 +1549,9 @@
       const isDark = document.documentElement.classList.contains('dark');
       const appSection = document.getElementById('mainAppSection');
       const isAppOpen = appSection && appSection.style.display !== 'none';
-      const isMobile = window.innerWidth < 768;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isMobile = isIOS || window.innerWidth < 768;
 
       let barColor = isDark ? '#070B14' : '#F4F7FB';
       let iosStyle = isDark ? 'black-translucent' : 'default';
@@ -1548,6 +1563,9 @@
 
       const meta = document.getElementById('themeMeta');
       if (meta) meta.setAttribute('content', barColor);
+
+      const metaTheme = document.getElementById('themeColorMeta');
+      if (metaTheme) metaTheme.setAttribute('content', barColor);
 
       const iosMeta = document.getElementById('iosStatusBarMeta');
       if (iosMeta) iosMeta.setAttribute('content', iosStyle);
@@ -1804,8 +1822,9 @@
 
     function speakAI(text, callback) {
       if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = settings.language === 'ur' ? 'ur-PK' : 'hi-IN';
+        utterance.lang = 'en-US';
         utterance.rate = 1.0;
         utterance.onend = () => { if (callback) callback(); };
         window.speechSynthesis.speak(utterance);
@@ -1840,7 +1859,7 @@
       if (!file) return;
 
       if (isAILimitExceeded()) {
-        const limitMsg = "Apki limit khatam hogai hai, aap paid subscription le kar bill scan kar ke unlimited expense generate krwa sakte hain.";
+        const limitMsg = "Subscription required for bill scanning.";
         showToast("⚠️ Subscription Required");
         speakAI(limitMsg);
         openProSubModal();
@@ -1850,7 +1869,7 @@
 
       const statusTxt = document.getElementById('ocrStatusText');
       if (statusTxt) statusTxt.textContent = "✨ AI Scanning Bill...";
-      showToast("Uploading and scanning bill with AI...");
+      showToast("Scanning bill...");
 
       const reader = new FileReader();
       reader.onload = async function(evt) {
@@ -1883,12 +1902,13 @@
           if (parsed.category) selectCategory(parsed.category, '✨');
 
           if (statusTxt) statusTxt.textContent = "Scan Complete!";
-          showToast(`Scanned: ${parsed.storeName || 'Bill'} - Rs ${parsed.totalAmount || 0}`);
-          speakAI(`Bill scan ho gaya hai. Amount hai ${parsed.totalAmount || 0} rupe.`);
+          const shortMsg = `${parsed.totalAmount || 0} scanned`;
+          showToast(shortMsg);
+          speakAI(shortMsg);
         } catch (err) {
           console.error("AI Scan Error:", err);
           if (statusTxt) statusTxt.textContent = "Manual Entry";
-          showToast("AI Scan failed. Please check API key or enter manually.");
+          showToast("Scan failed. Enter manually.");
         }
       };
       reader.readAsDataURL(file);
@@ -1908,110 +1928,76 @@
         return;
       }
 
-      if (voiceBtn) voiceBtn.textContent = "AI is speaking...";
-      speakAI("Yes how may i help you?", () => {
-        const recognition = new SpeechRecognition();
-        recognition.lang = settings.language === 'ur' ? 'ur-PK' : 'hi-IN';
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
+      if (voiceBtn) voiceBtn.textContent = "Listening...";
+      const recognition = new SpeechRecognition();
+      recognition.lang = settings.language === 'ur' ? 'ur-PK' : 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
 
-        if (voiceBtn) voiceBtn.textContent = "Listening... Speak now";
-        showToast("Listening...");
+      showToast("Listening...");
 
-        recognition.onresult = async (event) => {
-          const spokenText = event.results[0][0].transcript;
-          if (voiceBtn) voiceBtn.textContent = "AI is thinking...";
-          showToast(`Heard: "${spokenText}"`);
+      recognition.onresult = async (event) => {
+        const spokenText = event.results[0][0].transcript;
+        if (voiceBtn) voiceBtn.textContent = "Processing...";
 
-          const lowerText = spokenText.toLowerCase();
-
-          if (lowerText.includes("kis ne banaya") || lowerText.includes("creator") || lowerText.includes("kisne banaya")) {
-            const replyMsg = "Zeeshan create this app and program me you can contact him at zero three one four, five two three, zero nine nine nine.";
-            showToast("Creator: Zee Digital"); speakAI(replyMsg);
-            if (voiceBtn) voiceBtn.textContent = "Add with Voice"; return;
-          }
-          else if (lowerText.includes("hello") || lowerText === "hi") {
-            const replyMsg = "Hello, welcome to expense tracker.";
-            showToast(replyMsg); speakAI(replyMsg);
-            if (voiceBtn) voiceBtn.textContent = "Add with Voice"; return;
-          }
-          else if (lowerText.includes("assalam") || lowerText.includes("salam")) {
-            const replyMsg = "Walikum salam.";
-            showToast(replyMsg); speakAI(replyMsg);
-            if (voiceBtn) voiceBtn.textContent = "Add with Voice"; return;
-          }
-          else if (lowerText.includes("kaise ho") || lowerText.includes("kya haal")) {
-            const replyMsg = "Main bilkul theek hoon, shukriya!";
-            showToast(replyMsg); speakAI(replyMsg);
-            if (voiceBtn) voiceBtn.textContent = "Add with Voice"; return;
-          }
-          else if (lowerText.includes("naam kya hai") || lowerText.includes("name")) {
-            const replyMsg = "Mera naam Expense Tracker AI hai.";
-            showToast(replyMsg); speakAI(replyMsg);
-            if (voiceBtn) voiceBtn.textContent = "Add with Voice"; return;
-          }
-          else {
-            if (isAILimitExceeded()) {
-              const limitMsg = "Apki limit khatam hogai hai, aap paid subscription le kar bol kar unlimited expense generate krwa sakte hain.";
-              showToast("⚠️ Subscription Required");
-              speakAI(limitMsg);
-              openProSubModal();
-              if (voiceBtn) voiceBtn.textContent = "Add with Voice";
-              return;
-            }
-
-            const prompt = `Extract expense/income details from this sentence: "${spokenText}".
-            Return ONLY pure JSON matching this exact schema:
-            {"amount": number, "category": "CategoryName", "note": "Specific detail", "type": "expense"}
-            Categories allowed: Food/Drink, Groceries, Fuel, Transport, Bills, Shopping, Health, Other.
-            If it's 'income' or 'received', set type to 'income'.
-            Do NOT wrap in markdown or backticks. Valid JSON only.`;
-
-            try {
-              const rawText = await callGeminiBackend(prompt);
-              const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
-
-              consumeAILimit();
-
-              const currentBook = getActiveBook();
-              const now = new Date();
-              const newTx = {
-                id: Date.now(),
-                title: parsed.note || parsed.category,
-                amount: Number(parsed.amount) || 0,
-                type: parsed.type || 'expense',
-                category: parsed.category || 'Other',
-                icon: parsed.type === 'income' ? '💰' : '✨',
-                receipt: null,
-                date: now.toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' }),
-                rawDate: now.toISOString().split('T')[0],
-                time: now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })
-              };
-
-              currentBook.transactions.unshift(newTx);
-              persist();
-              closeAddModal();
-
-              const confirmMsg = `Aapke ${newTx.amount} rupe ${newTx.type === 'expense' ? 'expense' : 'income'} main add kar diye gaye hain.`;
-              showToast(confirmMsg);
-              speakAI(confirmMsg);
-
-            } catch (err) {
-              console.error("Gemini Error:", err);
-              showToast("Error: " + err.message);
-            } finally {
-              if (voiceBtn) voiceBtn.textContent = "Add with Voice";
-            }
-          }
-        };
-
-        recognition.onerror = (event) => {
+        if (isAILimitExceeded()) {
+          showToast("⚠️ Subscription Required");
+          speakAI("Subscription required");
+          openProSubModal();
           if (voiceBtn) voiceBtn.textContent = "Add with Voice";
-          showToast("Mic error: " + event.error);
-        };
+          return;
+        }
 
-        recognition.start();
-      });
+        const prompt = `Extract expense/income details from this sentence: "${spokenText}".
+        Return ONLY pure JSON matching this exact schema:
+        {"amount": number, "category": "CategoryName", "note": "Specific detail", "type": "expense"}
+        Categories allowed: Food/Drink, Groceries, Fuel, Transport, Bills, Shopping, Health, Other.
+        If it's 'income' or 'received', set type to 'income'.
+        Do NOT wrap in markdown or backticks. Valid JSON only.`;
+
+        try {
+          const rawText = await callGeminiBackend(prompt);
+          const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
+
+          consumeAILimit();
+
+          const currentBook = getActiveBook();
+          const now = new Date();
+          const newTx = {
+            id: Date.now(),
+            title: parsed.note || parsed.category,
+            amount: Number(parsed.amount) || 0,
+            type: parsed.type || 'expense',
+            category: parsed.category || 'Other',
+            icon: parsed.type === 'income' ? '💰' : '✨',
+            receipt: null,
+            date: now.toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' }),
+            rawDate: now.toISOString().split('T')[0],
+            time: now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })
+          };
+
+          currentBook.transactions.unshift(newTx);
+          persist();
+          closeAddModal();
+
+          const confirmMsg = `${newTx.amount} added`;
+          showToast(confirmMsg);
+          speakAI(confirmMsg);
+
+        } catch (err) {
+          console.error("Gemini Error:", err);
+          showToast("Error: " + err.message);
+        } finally {
+          if (voiceBtn) voiceBtn.textContent = "Add with Voice";
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (voiceBtn) voiceBtn.textContent = "Add with Voice";
+        showToast("Mic error: " + event.error);
+      };
+
+      recognition.start();
     }
 
     function hideModalById(id) {
@@ -2199,7 +2185,7 @@
       currentBook.transactions.unshift(newTx);
       closeAddModal();
       persist();
-      showToast("Transaction saved to book!");
+      showToast(`${amount} added`);
     }
 
     function injectZeeshanDemoRecords() {
