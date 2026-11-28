@@ -1,39 +1,63 @@
-function syncStatusBarTheme(isDark = document.documentElement.classList.contains('dark')) {
-  const metaTheme = document.getElementById('themeColorMeta');
-  const metaMain = document.getElementById('themeMeta');
-  const fallbackColor = isDark ? '#070B14' : '#F4F7FB';
+const CACHE_NAME = 'expense-tracker-v18';
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './app-icon.png'
+];
 
-  if (metaTheme) metaTheme.setAttribute('content', fallbackColor);
-  if (metaMain) metaMain.setAttribute('content', fallbackColor);
-}
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS_TO_CACHE);
+    })
+  );
+  self.skipWaiting();
+});
 
-function updateNativeStatusBar() {
-  const isDark = document.documentElement.classList.contains('dark');
-  const appSection = document.getElementById('mainAppSection');
-  const isAppOpen = appSection && appSection.style.display !== 'none';
-  const isMobile = window.innerWidth < 768;
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      );
+    })
+  );
+  self.clients.claim();
+});
 
-  let barColor = isDark ? '#070B14' : '#F4F7FB';
-  let iosStyle = isDark ? 'black-translucent' : 'default';
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
 
-  if (isAppOpen && isMobile && currentActiveTab === 'dashboard') {
-    // Match top sapphire banner in both light & dark mode while keeping seamless top blend
-    barColor = isDark ? '#0f172a' : '#1e3a8a';
-    iosStyle = 'black-translucent';
-  } else if (!isAppOpen && isMobile) {
-    barColor = isDark ? '#070B14' : '#ffffff';
-    iosStyle = isDark ? 'black-translucent' : 'default';
-  }
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
-  const meta = document.getElementById('themeMeta');
-  if (meta) meta.setAttribute('content', barColor);
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
 
-  const metaTheme = document.getElementById('themeColorMeta');
-  if (metaTheme) metaTheme.setAttribute('content', barColor);
+      return fetch(event.request)
+        .then((networkResponse) => {
+          if (
+            !networkResponse ||
+            networkResponse.status !== 200 ||
+            networkResponse.type !== 'basic'
+          ) {
+            return networkResponse;
+          }
 
-  const iosMeta = document.getElementById('iosStatusBarMeta');
-  if (iosMeta) iosMeta.setAttribute('content', iosStyle);
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
 
-  const fill = document.getElementById('nativeStatusBarFill');
-  if (fill) fill.style.backgroundColor = barColor;
-}
+          return networkResponse;
+        })
+        .catch(() => caches.match('./index.html'));
+    })
+  );
+});
