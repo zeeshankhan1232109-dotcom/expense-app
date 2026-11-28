@@ -1,9 +1,11 @@
-const CACHE_NAME = 'expense-tracker-v9';
-const ASSETS = [
+const CACHE_NAME = 'expense-tracker-v10';
+const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './app-icon.png',
+  './app-icon.png'
+];
+const OPTIONAL_ASSETS = [
   'https://cdn.tailwindcss.com',
   'https://unpkg.com/lucide@latest',
   'https://cdn.jsdelivr.net/npm/chart.js',
@@ -12,7 +14,13 @@ const ASSETS = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_ASSETS);
+      await Promise.allSettled(
+        OPTIONAL_ASSETS.map((url) => cache.add(url))
+      );
+      return self.skipWaiting();
+    })
   );
 });
 
@@ -29,8 +37,13 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
   if (e.request.url.includes('/api/')) return;
+
   e.respondWith(
-    caches.match(e.request).then((res) => res || fetch(e.request).catch(() => caches.match('./index.html')))
+    caches.match(e.request).then((cachedRes) => {
+      if (cachedRes) return cachedRes;
+      return fetch(e.request).catch(() => caches.match('./index.html'));
+    })
   );
 });
