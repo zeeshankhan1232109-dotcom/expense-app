@@ -1,6 +1,3 @@
-
-
-
 {
   "id": "./?source=pwa",
   "name": "Expense Tracker",
@@ -8,8 +5,8 @@
   "scope": "./",
   "start_url": "./?source=pwa",
   "display": "standalone",
-  "background_color": "#1e1b4b",
-  "theme_color": "#1e1b4b",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "orientation": "portrait",
   "icons": [
     {
