@@ -1,7 +1,3 @@
-
-
-
-
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
@@ -41,6 +37,21 @@ export default async function handler(req, res) {
             });
         }
 
+        const systemInstructionText = `You are the smart expense parser and receipt scanner for the user's Expense Tracker PWA.
+The user may speak or type in Urdu, Roman Urdu, or English, or upload a receipt/bill/product image.
+Understand:
+1) Amount (number)
+2) Best matching app category (Food & Drinks, Groceries, Transport & Fuel, Bills & Utilities, Shopping, Health, Entertainment, Travel, Other)
+3) Short item/note description
+
+Rules:
+- Always respond ONLY in very short, natural English (never Hindi, Urdu, or Roman Urdu).
+- Keep the spoken/popup message brief, typically 2-5 short English words.
+- Examples:
+  * "500 kharch kia chai pe" or "add 500 expense" -> "500 added"
+  * "1200 petrol" -> "1200 added"
+  * Receipt image showing total 2450 -> "2450 added"`;
+
         const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
         let lastError = null;
 
@@ -51,7 +62,14 @@ export default async function handler(req, res) {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        contents: [{ parts }]
+                        system_instruction: {
+                            parts: [{ text: systemInstructionText }]
+                        },
+                        contents: [{ parts }],
+                        generationConfig: {
+                            temperature: 0.2,
+                            maxOutputTokens: 180
+                        }
                     })
                 }
             );
