@@ -2010,127 +2010,95 @@ function clearReceiptPhoto() {
       });
     }
 
-    function closeAddModal() { 
-      const m = document.getElementById('addModal'); 
-      if (m) {
-        m.classList.add('hidden');
-        m.style.setProperty('display', 'none', 'important');
-      } 
-    }
-    
-    function openDemoModal() { 
-      const m = document.getElementById('demoModal'); 
-      if (m) {
-        m.classList.remove('hidden');
-        m.style.setProperty('display', 'flex', 'important');
-      }
-      if (window.lucide) lucide.createIcons(); 
-    }
-    function closeDemoModal() { 
-      const m = document.getElementById('demoModal'); 
-      if (m) {
-        m.classList.add('hidden');
-        m.style.setProperty('display', 'none', 'important');
-      }
-    }
-    
-    function openAuthModal() { 
-      toggleForgotPasswordView(false);
-      const m = document.getElementById('authModal'); 
-      if (m) {
-        m.classList.remove('hidden');
-        m.style.setProperty('display', 'flex', 'important');
-      }
-      if (window.lucide) lucide.createIcons(); 
-    }
-    function closeAuthModal() { 
-      const m = document.getElementById('authModal'); 
-      if (m) {
-        m.classList.add('hidden');
-        m.style.setProperty('display', 'none', 'important');
-      }
-    }
-    
-    function openBooksDrawer() { 
-      renderBooksDrawer(); 
-      const m = document.getElementById('booksDrawer'); 
-      if (m) {
-        m.classList.remove('hidden');
-        m.style.setProperty('display', 'flex', 'important');
-      }
-      if (window.lucide) lucide.createIcons(); 
-    }
-    function closeBooksDrawer() { 
-      const m = document.getElementById('booksDrawer'); 
-      if (m) {
-        m.classList.add('hidden');
-        m.style.setProperty('display', 'none', 'important');
-      }
-    }
-    
-    function openWipeDateModal() { 
-      const picker = document.getElementById('customWipeDatePicker');
-      if (picker) picker.value = new Date().toISOString().split('T')[0];
-      renderWipeDateModal(); 
-      const m = document.getElementById('wipeDateModal'); 
-      if (m) {
-        m.classList.remove('hidden');
-        m.style.setProperty('display', 'flex', 'important');
-      }
-      if (window.lucide) lucide.createIcons(); 
-    }
-    function closeWipeDateModal() { 
-      const m = document.getElementById('wipeDateModal'); 
-      if (m) {
-        m.classList.add('hidden');
-        m.style.setProperty('display', 'none', 'important');
+    function hideModalById(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.style.setProperty('display', 'none', 'important');
       }
     }
 
-    function toggleForgotPasswordView(showForgot) {
-      const stdBox = document.getElementById('authFormStandardBox');
-      const forgotBox = document.getElementById('authForgotPasswordBox');
-      if (showForgot) {
-        if (stdBox) stdBox.classList.add('hidden');
-        if (forgotBox) forgotBox.classList.remove('hidden');
-      } else {
-        if (stdBox) stdBox.classList.remove('hidden');
-        if (forgotBox) forgotBox.classList.add('hidden');
+    function showModalById(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.style.setProperty('display', 'flex', 'important');
       }
+    }
+
+    function closeAllModals(exceptId = null) {
+      ['addModal', 'demoModal', 'authModal', 'booksDrawer', 'wipeDateModal'].forEach((id) => {
+        if (id !== exceptId) {
+          hideModalById(id);
+        }
+      });
+    }
+
+    function openAddModal() {
+      closeAllModals('addModal');
+      const amt = document.getElementById('modalAmountInput');
+      const ttl = document.getElementById('modalTitleInput');
+      const cIn = document.getElementById('customOtherInput');
+      const cBox = document.getElementById('customOtherBox');
+      if (amt) amt.value = '';
+      if (ttl) ttl.value = '';
+      if (cIn) cIn.value = '';
+      if (cBox) cBox.classList.add('hidden');
+      clearReceiptPhoto();
+      setModalType('expense');
+      selectCategory('Food/Drink', '🍔');
+      showModalById('addModal');
       if (window.lucide) lucide.createIcons();
     }
 
-    async function sendPasswordResetLink() {
-      const email = document.getElementById('forgotEmailInput')?.value.trim();
-      if (!email) {
-        showToast("Please enter your registered email");
-        return;
-      }
-      if (supabaseClient) {
-        try {
-          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-            redirectTo: window.location.origin
-          });
-          if (error) showToast(error.message);
-          else {
-            showToast("Password reset link sent! Check your inbox.");
-            toggleForgotPasswordView(false);
-          }
-        } catch (e) {
-          showToast("Failed to send reset link.");
-        }
-      } else {
-        showToast("Reset link sent! (Offline simulation)");
-        toggleForgotPasswordView(false);
-      }
+    function closeAddModal() {
+      hideModalById('addModal');
     }
 
-    function setModalType(type) {
-      modalSelectedType = type;
-      const expBtn = document.getElementById('modalTabExpense');
-      const incBtn = document.getElementById('modalTabIncome');
-      const catBox = document.getElementById('categoryPickerContainer');
-      const customBox = document.getElementById('customOtherBox');
+    function openDemoModal() {
+      closeAllModals('demoModal');
+      showModalById('demoModal');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDemoModal() {
+      hideModalById('demoModal');
+    }
+
+    function openAuthModal() {
+      closeAllModals('authModal');
+      toggleForgotPasswordView(false);
+      showModalById('authModal');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAuthModal() {
+      hideModalById('authModal');
+    }
+
+    function openBooksDrawer() {
+      closeAllModals('booksDrawer');
+      renderBooksDrawer();
+      showModalById('booksDrawer');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeBooksDrawer() {
+      hideModalById('booksDrawer');
+    }
+
+    function openWipeDateModal() {
+      closeAllModals('wipeDateModal');
+      const picker = document.getElementById('customWipeDatePicker');
+      if (picker) picker.value = new Date().toISOString().split('T')[0];
+      renderWipeDateModal();
+      showModalById('wipeDateModal');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeWipeDateModal() {
+      hideModalById('wipeDateModal');
+    }
 
       if (type === 'expense') {
         if (expBtn) {
