@@ -174,11 +174,17 @@
       -webkit-transform: rotateY(180deg) translate3d(0, 0, 1px) !important;
     }
 
+    /* BOOKS DRAWER: Adaptive Light & Dark Mode */
     .mcb-drawer-gradient {
-      background: linear-gradient(180deg, #1e1b4b 0%, #151128 50%, #090a10 100%) !important;
-      border-right: 1px solid rgba(168, 85, 247, 0.25) !important;
-      box-shadow: 15px 0 40px rgba(0, 0, 0, 0.75);
+      background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 55%, #ede9fe 100%) !important;
+      border-right: 1px solid rgba(124, 58, 237, 0.18) !important;
+      box-shadow: 15px 0 40px rgba(15, 23, 42, 0.18);
       padding-top: max(3.5rem, env(safe-area-inset-top, 30px)) !important;
+    }
+    .dark .mcb-drawer-gradient {
+      background: linear-gradient(145deg, #1e1b4b 0%, #2e1065 45%, #0f172a 100%) !important;
+      border-right: 1px solid rgba(168, 85, 247, 0.28) !important;
+      box-shadow: 15px 0 40px rgba(0, 0, 0, 0.78);
     }
 
     .magnetic-btn { transition: transform 0.18s cubic-bezier(0.25, 1, 0.5, 1); will-change: transform; }
@@ -194,11 +200,12 @@
 <body class="bg-[#F6F8FC] dark:bg-[#08090d] text-slate-800 dark:text-slate-100 min-h-screen selection:bg-brand-500 selection:text-white antialiased">
   <!-- Dynamic Status Bar Fill for iOS/Android Notch -->
   <div id="nativeStatusBarFill"></div>
-<!-- ==================== 1. PRODUCT SHOWCASE VIEW (LANDING PAGE) ==================== -->
-  <div id="landingShowcaseSection" class="min-h-screen pb-20 bg-[#F6F8FC] dark:bg-[#08090d] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- ==================== 1. PRODUCT SHOWCASE VIEW (CLEAN LANDING PAGE) ==================== -->
+  <div id="landingShowcaseSection" class="min-h-screen pb-14 bg-[#F6F8FC] dark:bg-[#08090d] text-slate-800 dark:text-slate-100 transition-colors duration-300">
     
     <header class="pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-4 sticky top-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-[#090A10]/85 border-b border-slate-200 dark:border-white/10 px-6">
-      <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div class="max-w-5xl mx-auto flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white font-black shadow-lg shadow-purple-600/30">ET</div>
           <div>
@@ -218,21 +225,22 @@
       </div>
     </header>
 
-    <div class="max-w-5xl mx-auto px-6 pt-12 pb-6 text-center">
+    <!-- HERO & DOWNLOAD CTA -->
+    <div class="max-w-4xl mx-auto px-6 pt-12 pb-6 text-center">
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs font-extrabold mb-5 shadow-xs">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         <span>Platform Ready • iOS & Android Native</span>
       </div>
 
-      <h2 class="text-3xl md:text-5xl font-black tracking-tight leading-tight max-w-3xl mx-auto text-slate-900 dark:text-white">
+      <h2 class="text-3xl md:text-5xl font-black tracking-tight leading-tight max-w-2xl mx-auto text-slate-900 dark:text-white">
         Smart Financial Tracking. <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-500 dark:from-purple-400 dark:via-indigo-300 dark:to-pink-400">Pure Control & Zero Clutter.</span>
       </h2>
 
-      <p class="mt-4 text-xs md:text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto font-medium leading-relaxed">
-        Personal expenses aur ledgers ko sukoon se track karein. Live interactive mobile previews neeche dekhein aur aik click par install karein.
+      <p class="mt-4 text-xs md:text-sm text-slate-600 dark:text-slate-400 max-w-lg mx-auto font-medium leading-relaxed">
+        Personal expenses aur ledgers ko sukoon se track karein. Live preview neeche dekhein aur aik click par app install karein.
       </p>
 
-      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+      <div class="mt-7 flex items-center justify-center">
         <button id="landingInstallBtn" onclick="triggerInstallAction()" class="magnetic-btn w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs uppercase tracking-wider shadow-2xl shadow-purple-600/40 flex items-center justify-center gap-2.5 active:scale-95">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span id="landingInstallBtnText">Download & Install App</span>
@@ -240,190 +248,115 @@
       </div>
     </div>
 
-    <!-- REALISTIC DUAL MOBILE SHOWCASE SECTION -->
-    <div class="max-w-5xl mx-auto px-4 py-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center justify-items-center">
+    <!-- SINGLE REALISTIC MOBILE APP PREVIEW -->
+    <div class="max-w-4xl mx-auto px-4 py-6 flex justify-center">
+      <div class="w-full max-w-[330px] rounded-[44px] bg-slate-900 p-3 shadow-[0_25px_60px_-15px_rgba(109,40,217,0.45)] border-4 border-slate-700/60 relative">
+        <div class="w-24 h-4 bg-black rounded-full mx-auto mb-2 flex items-center justify-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
+          <span class="w-2 h-2 rounded-full bg-purple-900/60"></span>
+        </div>
 
-        <!-- PHONE FRAME 1: Dashboard, Curved Banner & Live 3D Flip Card -->
-        <div class="w-full max-w-[320px] rounded-[44px] bg-slate-900 p-3 shadow-[0_25px_60px_-15px_rgba(109,40,217,0.4)] border-4 border-slate-700/60 relative">
-          <div class="w-24 h-4 bg-black rounded-full mx-auto mb-2 flex items-center justify-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-            <span class="w-2 h-2 rounded-full bg-purple-900/60"></span>
-          </div>
+        <div class="rounded-[36px] overflow-hidden bg-[#F6F8FC] dark:bg-[#08090d] text-slate-800 dark:text-white border border-white/10 shadow-inner flex flex-col">
+          <!-- Curved Banner + 3D Flip Balance Card -->
+          <div class="mcb-curved-banner rounded-b-[28px] p-4 text-left">
+            <div class="flex items-center justify-between mb-2.5 text-[10px]">
+              <span class="px-2 py-0.5 rounded-lg bg-white/15 font-bold text-white">English</span>
+              <span class="text-[9px] font-black uppercase tracking-wider text-purple-200">Live App Preview</span>
+            </div>
 
-          <div class="rounded-[36px] overflow-hidden bg-[#08090d] text-white border border-white/10 shadow-inner flex flex-col">
-            <div class="mcb-curved-banner rounded-b-[28px] p-4 text-left">
-              <div class="flex items-center justify-between mb-3 text-[11px]">
-                <span class="px-2 py-0.5 rounded-lg bg-white/10 font-bold text-purple-200">Personal</span>
-                <span class="text-[9px] font-black uppercase tracking-wider text-purple-300">Live Preview</span>
-              </div>
+            <div class="flip-card-container">
+              <div id="landingShowcaseFlipCard" class="flip-card-inner">
+                <div onclick="document.getElementById('landingShowcaseFlipCard').classList.toggle('flipped')" class="flip-card-front mcb-glass-card rounded-2xl p-3.5 cursor-pointer select-none">
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span class="font-bold text-white flex items-center gap-1.5">
+                      <span class="w-4 h-4 rounded bg-white/15 inline-flex items-center justify-center text-[9px]">☰</span>
+                      Personal Expenses
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-white/20 text-[8px] font-extrabold uppercase tracking-wider text-white flex items-center gap-1">
+                      <span>Tap Flip</span>
+                      <i data-lucide="repeat" class="w-2 h-2"></i>
+                    </span>
+                  </div>
+                  <div class="mt-2 mb-1">
+                    <span class="text-[8px] text-purple-200 font-bold tracking-widest block">BALANCE</span>
+                    <div class="text-xl font-black font-mono text-white mt-0.5">Rs. 78,500</div>
+                  </div>
+                  <div class="pt-2 border-t border-white/15 flex items-center justify-between text-[9px] text-purple-200 font-bold">
+                    <span>22 Days Left</span>
+                    <span class="text-emerald-300">Safe Budget 🌿</span>
+                  </div>
+                </div>
 
-              <div class="flip-card-container">
-                <div id="landingShowcaseFlipCard" class="flip-card-inner">
-                  
-                  <div onclick="document.getElementById('landingShowcaseFlipCard').classList.toggle('flipped')" class="flip-card-front mcb-glass-card rounded-2xl p-3.5 cursor-pointer select-none">
-                    <div class="flex items-center justify-between text-[10px]">
-                      <span class="font-bold text-purple-200">Safe Daily Limit</span>
-                      <span class="px-2 py-0.5 rounded-full bg-white/20 text-[8px] font-extrabold uppercase tracking-wider flex items-center gap-1">
-                        <span>Tap Flip</span>
-                        <i data-lucide="repeat" class="w-2 h-2"></i>
-                      </span>
+                <div onclick="document.getElementById('landingShowcaseFlipCard').classList.toggle('flipped')" class="flip-card-back mcb-glass-card rounded-2xl p-3 text-left cursor-pointer flex flex-col justify-between">
+                  <div class="flex items-center justify-between pb-1 border-b border-white/15 text-[9px] font-black text-purple-200">
+                    <span>Global Valuation</span>
+                    <span class="text-[8px] text-purple-300">↩ Flip Back</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5 my-1 text-center font-mono text-[10px]">
+                    <div class="p-1 rounded-xl bg-white/10">
+                      <span class="text-[7.5px] text-purple-300 block font-sans">USD</span>
+                      <span class="font-bold text-emerald-400">$282.60</span>
                     </div>
-                    <div class="mt-2 mb-1">
-                      <span class="text-[8px] text-purple-300 font-bold tracking-widest block">REMAINING BALANCE</span>
-                      <div class="text-xl font-black font-mono text-white mt-0.5">Rs. 78,500</div>
+                    <div class="p-1 rounded-xl bg-white/10">
+                      <span class="text-[7.5px] text-purple-300 block font-sans">AED</span>
+                      <span class="font-bold text-cyan-300">1,020.50</span>
                     </div>
-                    <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[9px] text-purple-200 font-bold">
-                      <span>22 Days Remaining</span>
-                      <span class="text-emerald-400">Under Budget 🌿</span>
+                    <div class="p-1 rounded-xl bg-white/10">
+                      <span class="text-[7.5px] text-purple-300 block font-sans">SAR</span>
+                      <span class="font-bold text-amber-300">1,059.75</span>
+                    </div>
+                    <div class="p-1 rounded-xl bg-white/10">
+                      <span class="text-[7.5px] text-purple-300 block font-sans">EUR</span>
+                      <span class="font-bold text-indigo-300">€259.05</span>
                     </div>
                   </div>
-
-                  <div onclick="document.getElementById('landingShowcaseFlipCard').classList.toggle('flipped')" class="flip-card-back mcb-glass-card rounded-2xl p-3 text-left cursor-pointer flex flex-col justify-between">
-                    <div class="flex items-center justify-between pb-1 border-b border-white/10 text-[9px] font-black text-purple-200">
-                      <span>Global Valuation</span>
-                      <span class="text-[8px] text-purple-300">↩ Flip Back</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5 my-1 text-center font-mono text-[10px]">
-                      <div class="p-1 rounded-xl bg-white/10">
-                        <span class="text-[7.5px] text-purple-300 block font-sans">USD</span>
-                        <span class="font-bold text-emerald-400">$282.60</span>
-                      </div>
-                      <div class="p-1 rounded-xl bg-white/10">
-                        <span class="text-[7.5px] text-purple-300 block font-sans">AED</span>
-                        <span class="font-bold text-cyan-300">1,020.50</span>
-                      </div>
-                      <div class="p-1 rounded-xl bg-white/10">
-                        <span class="text-[7.5px] text-purple-300 block font-sans">SAR</span>
-                        <span class="font-bold text-amber-300">1,059.75</span>
-                      </div>
-                      <div class="p-1 rounded-xl bg-white/10">
-                        <span class="text-[7.5px] text-purple-300 block font-sans">EUR</span>
-                        <span class="font-bold text-indigo-300">€259.05</span>
-                      </div>
-                    </div>
-                  </div>
-
                 </div>
               </div>
             </div>
+          </div>
 
-            <div class="p-3.5 space-y-2 text-left">
-              <span class="text-[9px] font-black uppercase tracking-wider text-slate-400 block px-1">Today's Quick Ledger</span>
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-[11px]">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs">💰</span>
-                  <span class="font-bold text-white">Freelance Payment</span>
-                </div>
-                <span class="font-mono font-extrabold text-emerald-400 text-xs">+Rs. 45,000</span>
+          <!-- Inside App Dashboard Preview -->
+          <div class="p-3.5 space-y-2.5 text-left">
+            <div class="p-2.5 rounded-2xl bg-gradient-to-tr from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 border border-purple-200/80 dark:border-purple-500/25">
+              <div class="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                <span>🤖 AI Financial Advisor</span>
               </div>
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-[11px]">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center text-xs">⛽</span>
-                  <span class="font-bold text-white">Fuel Topup</span>
-                </div>
-                <span class="font-mono font-extrabold text-rose-400 text-xs">-Rs. 3,500</span>
-              </div>
+              <p class="text-[10px] text-slate-600 dark:text-slate-300 mt-1 font-medium">Aap bilkul safe budget ke andar hain! 🌿</p>
             </div>
 
-            <div class="w-20 h-1 bg-white/20 rounded-full mx-auto my-2"></div>
-          </div>
-        </div>
-
-        <!-- PHONE FRAME 2: Visual Charts, Multi-Category & Native Dock Preview -->
-        <div class="w-full max-w-[320px] rounded-[44px] bg-slate-900 p-3 shadow-[0_25px_60px_-15px_rgba(99,102,241,0.4)] border-4 border-slate-700/60 relative">
-          <div class="w-24 h-4 bg-black rounded-full mx-auto mb-2 flex items-center justify-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
-            <span class="w-2 h-2 rounded-full bg-indigo-900/60"></span>
-          </div>
-
-          <div class="rounded-[36px] overflow-hidden bg-[#08090d] text-white border border-white/10 shadow-inner flex flex-col">
-            <div class="p-4 text-left border-b border-white/5">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider text-purple-400">Visual Analytics</span>
-                <span class="text-[9px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-bold">Donut + Trend</span>
+            <div class="p-2.5 rounded-2xl app-card flex items-center justify-between text-[11px]">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xs">💰</span>
+                <div>
+                  <span class="font-bold block text-slate-800 dark:text-white">Freelance Payment</span>
+                  <span class="text-[9px] text-slate-400">Income</span>
+                </div>
               </div>
-              <p class="text-[11px] font-bold text-slate-300 mt-1">Instant Category Distribution</p>
+              <span class="font-mono font-extrabold text-emerald-500 text-xs">+Rs. 45,000</span>
             </div>
 
-            <div class="p-3.5 space-y-2.5 text-left">
-              <div class="p-2.5 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <div class="flex justify-between items-center text-[10px] font-bold">
-                  <span class="text-slate-300">Food & Dining</span>
-                  <span class="font-mono text-purple-300">Rs. 18,200 (42%)</span>
-                </div>
-                <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div style="width: 42%" class="h-full bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full"></div>
+            <div class="p-2.5 rounded-2xl app-card flex items-center justify-between text-[11px]">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center text-xs">⛽</span>
+                <div>
+                  <span class="font-bold block text-slate-800 dark:text-white">Fuel Topup</span>
+                  <span class="text-[9px] text-slate-400">Fuel</span>
                 </div>
               </div>
-
-              <div class="p-2.5 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <div class="flex justify-between items-center text-[10px] font-bold">
-                  <span class="text-slate-300">Fuel & Travel</span>
-                  <span class="font-mono text-pink-300">Rs. 12,000 (28%)</span>
-                </div>
-                <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div style="width: 28%" class="h-full bg-gradient-to-r from-pink-500 to-rose-500 rounded-full"></div>
-                </div>
-              </div>
-
-              <div class="p-2.5 rounded-2xl bg-white/5 border border-white/5 space-y-1">
-                <div class="flex justify-between items-center text-[10px] font-bold">
-                  <span class="text-slate-300">Groceries & Home</span>
-                  <span class="font-mono text-emerald-300">Rs. 9,400 (22%)</span>
-                </div>
-                <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div style="width: 22%" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full"></div>
-                </div>
-              </div>
+              <span class="font-mono font-extrabold text-rose-500 text-xs">-Rs. 3,500</span>
             </div>
-
-            <div class="mx-3 mb-2 p-2 rounded-full bg-white/10 backdrop-blur-md border border-white/10 flex items-center justify-around text-xs">
-              <span class="text-purple-400">🏠</span>
-              <span class="text-slate-400">📅</span>
-              <span class="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-white text-[11px]">+</span>
-              <span class="text-slate-400">🧾</span>
-              <span class="text-slate-400">⚙️</span>
-            </div>
-
-            <div class="w-20 h-1 bg-white/20 rounded-full mx-auto my-1.5"></div>
           </div>
-        </div>
 
-      </div>
-    </div>
-
-    <!-- WHY CHOOSE US SECTION -->
-    <div class="max-w-5xl mx-auto px-6 py-12">
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <span class="text-[10px] font-extrabold uppercase tracking-widest text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-500/10 px-3 py-1 rounded-full border border-purple-200 dark:border-purple-500/20">Why Choose Expense Tracker</span>
-        <h3 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mt-3">Designed for Speed, Zero Clutter & Complete Financial Control</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Har roz ka hisab-kitab aasan, bina kisi complex accounting terms ke. Sab kuch direct aapke phone par bina kisi rukawat ke chalta hai.</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="app-card rounded-3xl p-6 relative overflow-hidden group hover:border-purple-500/50 transition">
-          <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-4">
-            <i data-lucide="zap" class="w-6 h-6"></i>
+          <!-- Bottom Navigation Dock Preview -->
+          <div class="mx-3 mb-2 p-2 rounded-2xl bg-white dark:bg-[#11131f] border border-slate-200 dark:border-white/10 flex items-center justify-around text-xs shadow-sm">
+            <span class="text-purple-600 dark:text-purple-400 font-bold text-[10px]">Home</span>
+            <span class="text-slate-400 text-[10px]">Calendar</span>
+            <span class="w-8 h-8 -mt-4 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-black text-white text-sm shadow-md">+</span>
+            <span class="text-slate-400 text-[10px]">Records</span>
+            <span class="text-slate-400 text-[10px]">Settings</span>
           </div>
-          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white mb-1.5">Instant PWA & Offline First</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Play Store ya App Store ke chakkar ke baghair direct "Add to Home Screen" karein. Internet na bhi ho tab bhi poora ledger smoothly chalta hai.</p>
-        </div>
 
-        <div class="app-card rounded-3xl p-6 relative overflow-hidden group hover:border-purple-500/50 transition">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
-            <i data-lucide="shield-check" class="w-6 h-6"></i>
-          </div>
-          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white mb-1.5">100% Private & Encrypted</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Aapka paisa aur transactions ka record sirf aapke device ke local storage mein secure rehta hai. Koi third-party ads ya data tracking nahi.</p>
-        </div>
-
-        <div class="app-card rounded-3xl p-6 relative overflow-hidden group hover:border-purple-500/50 transition">
-          <div class="w-12 h-12 rounded-2xl bg-pink-50 dark:bg-pink-500/10 text-pink-600 dark:text-pink-400 flex items-center justify-center mb-4">
-            <i data-lucide="pie-chart" class="w-6 h-6"></i>
-          </div>
-          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white mb-1.5">Smart Visual Analytics</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Real-time donut breakdown aur monthly budget caps se ek glance mein pata chale ke paisa kahan ja raha hai aur kitni bachat bachi hai.</p>
+          <div class="w-20 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto my-1.5"></div>
         </div>
       </div>
     </div>
@@ -434,34 +367,34 @@
       <p class="text-xs text-slate-500 dark:text-slate-400 mb-8">Sirf 10 seconds mein din ka kharcha log karein</p>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-        <div class="flex flex-col items-center">
+        <div class="app-card rounded-3xl p-5 flex flex-col items-center">
           <div class="w-10 h-10 rounded-full bg-purple-600 text-white font-black text-sm flex items-center justify-center shadow-lg shadow-purple-600/40 mb-3">1</div>
           <h4 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Set Monthly Budget</h4>
           <p class="text-xs text-slate-500 dark:text-slate-400">Apna monthly target set karein taake app aapko overspending se bacha sake.</p>
         </div>
 
-        <div class="flex flex-col items-center">
+        <div class="app-card rounded-3xl p-5 flex flex-col items-center">
           <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-black text-sm flex items-center justify-center shadow-lg shadow-indigo-600/40 mb-3">2</div>
           <h4 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Quick Single-Tap (+) Entry</h4>
           <p class="text-xs text-slate-500 dark:text-slate-400">Curved dock ke center (+) button par tap karein aur amount add karein.</p>
         </div>
 
-        <div class="flex flex-col items-center">
+        <div class="app-card rounded-3xl p-5 flex flex-col items-center">
           <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-black text-sm flex items-center justify-center shadow-lg shadow-emerald-600/40 mb-3">3</div>
-          <h4 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Export Anytime (CSV / Excel)</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Mahine ke aakhir mein aik click se poora record spreadsheet mein download karein.</p>
+          <h4 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Export Anytime (CSV)</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Mahine ke aakhir mein aik click se poora record CSV spreadsheet mein download karein.</p>
         </div>
       </div>
     </div>
     
-    <!-- BIG CTA BANNER -->
-    <section class="max-w-5xl mx-auto px-6 py-12">
-      <div class="rounded-3xl p-8 md:p-12 bg-gradient-to-tr from-purple-900/60 via-indigo-900/50 to-slate-900/80 border border-purple-500/30 backdrop-blur-2xl text-center relative overflow-hidden shadow-2xl">
+    <!-- READY TO MASTER / LAUNCH WEB APP CARD -->
+    <section class="max-w-4xl mx-auto px-6 py-8">
+      <div class="rounded-3xl p-8 md:p-10 bg-gradient-to-tr from-purple-900/90 via-indigo-900/85 to-slate-900/95 border border-purple-500/30 backdrop-blur-2xl text-center relative overflow-hidden shadow-2xl">
         <div class="relative z-10 max-w-xl mx-auto space-y-4">
-          <h2 class="text-2xl md:text-4xl font-black text-white tracking-tight">Ready to Master Your Expenses?</h2>
+          <h2 class="text-2xl md:text-3xl font-black text-white tracking-tight">Ready to Master Your Expenses?</h2>
           <p class="text-xs md:text-sm text-purple-200">Abhi direct web application open karein aur apna hisab-kitab shuru karein.</p>
           <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <button onclick="showAppWorkspace()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-purple-600/40 active:scale-95 transition">
+            <button onclick="showAppWorkspace()" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg shadow-purple-600/40 active:scale-95 transition">
               Launch Web App 🚀
             </button>
           </div>
@@ -469,13 +402,9 @@
       </div>
     </section>
 
-    <!-- PROFESSIONAL FOOTER -->
-    <footer class="max-w-6xl mx-auto px-6 pt-12 pb-8 border-t border-slate-200/50 dark:border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-      <div>
-        <p class="font-bold text-slate-700 dark:text-slate-300">Expense Tracker • Native v2.9</p>
-        <p class="text-[11px] text-purple-500 font-mono mt-0.5">Created by Zeeshan Ali Khan</p>
-      </div>
-      <p class="text-[11px] text-slate-500">© 2026 All Rights Reserved • Built with Tailwind CSS & PWA Standards</p>
+    <!-- CLEAN FOOTER -->
+    <footer class="max-w-5xl mx-auto px-6 pt-8 pb-4 border-t border-slate-200/50 dark:border-white/10 text-center">
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Expense Tracker Native v2.9 • Created by Zee</p>
     </footer>
 
   </div>
@@ -834,7 +763,8 @@
             </div>
           </div>
         </div>
-<!-- VIEW 3: TRANSACTIONS RECORD -->
+
+        <!-- VIEW 3: TRANSACTIONS RECORD -->
         <div id="viewTransactions" class="hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
             <div class="flex items-center gap-3">
@@ -895,7 +825,6 @@
               </div>
             </div>
 
-            <!-- CHANGE 1: Purple Text Style (No Background Color) Matching AI Financial Advisor -->
             <div class="space-y-3">
               <!-- EXPLORE DEMO EXPERIENCE -->
               <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
@@ -903,7 +832,7 @@
                   <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Explore Demo Experience</span>
                   <span class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-tight">Load sample records & learn smart tracking</span>
                 </div>
-                <button onclick="openDemoModal()" class="shrink-0 px-2 py-1.5 bg-transparent text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:opacity-80 active:scale-95 transition">
+                <button onclick="openDemoModal()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-500/15 border border-purple-200/80 dark:border-purple-500/30 text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:opacity-80 active:scale-95 transition">
                   Demo
                 </button>
               </div>
@@ -914,7 +843,7 @@
                   <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Cloud Backup Account</span>
                   <span id="settingsUserDisplay" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mt-0.5 leading-tight">Offline Guest Mode</span>
                 </div>
-                <button onclick="openAuthModal()" id="btnSettingsAuthAction" class="shrink-0 px-2 py-1.5 bg-transparent text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:opacity-80 active:scale-95 transition">
+                <button onclick="openAuthModal()" id="btnSettingsAuthAction" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-500/15 border border-purple-200/80 dark:border-purple-500/30 text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:opacity-80 active:scale-95 transition">
                   Connect Account
                 </button>
               </div>
@@ -925,7 +854,7 @@
                   <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Invite Friends & Family</span>
                   <span class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-tight">Share download link via WhatsApp</span>
                 </div>
-                <button onclick="shareApp()" class="shrink-0 px-2 py-1.5 bg-transparent text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:opacity-80 active:scale-95 transition flex items-center gap-1.5">
+                <button onclick="shareApp()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-500/15 border border-purple-200/80 dark:border-purple-500/30 text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:opacity-80 active:scale-95 transition flex items-center gap-1.5">
                   <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                   <span>Invite Link</span>
                 </button>
@@ -952,7 +881,8 @@
               </div>
             </div>
 
-            <button onclick="saveAppSettings()" id="lblSaveAppSettings" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs shadow-md shadow-purple-600/20 active:scale-95 transition">
+            <!-- Soft Light-Purple Save Settings Button Matching AI Financial Advisor -->
+            <button onclick="saveAppSettings()" id="lblSaveAppSettings" class="w-full py-3 rounded-2xl bg-gradient-to-tr from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 border border-purple-200 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 font-extrabold text-xs uppercase tracking-wider shadow-sm hover:opacity-90 active:scale-95 transition">
               Save Settings
             </button>
 
@@ -962,16 +892,11 @@
               <span>Wipe Book Records by Date</span>
             </button>
           </div>
-
-          <div class="text-center py-4 space-y-0.5">
-            <p class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 tracking-wide">Expense Tracker • Production v2.9</p>
-            <p class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 tracking-wide">Created by Zeeshan Ali Khan</p>
-          </div>
         </div>
 
       </main>
 
-      <!-- Mobile Native Dock (Fixed to Bottom & Safe Area Aware) -->
+      <!-- Mobile Native Dock -->
       <nav class="md:hidden fixed bottom-0 left-0 right-0 w-full bg-white/95 dark:bg-[#11131f]/95 backdrop-blur-2xl border-t border-slate-200/80 dark:border-white/10 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-around z-40 shadow-[0_-8px_30px_rgba(0,0,0,0.12)]">
         <button onclick="switchTab('dashboard')" id="navDashboard" class="flex-1 flex flex-col items-center justify-center gap-1 active:scale-95 transition">
           <i data-lucide="home" class="w-5 h-5 text-purple-600 dark:text-purple-400"></i>
@@ -1003,7 +928,8 @@
       </nav>
     </div>
   </div>
-<!-- MODAL: ADD RECORD (ALL 8 CATEGORIES GRID + SMART OCR RECEIPT SCANNER) -->
+
+  <!-- MODAL: ADD RECORD -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end md:items-center justify-center md:p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#11131f] rounded-t-[32px] md:rounded-3xl p-6 border-t md:border border-slate-200/80 dark:border-white/10 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center mb-4">
@@ -1014,9 +940,10 @@
         <button id="modalTabExpense" onclick="setModalType('expense')" class="py-2.5 rounded-xl text-xs font-extrabold transition bg-rose-600 text-white shadow-sm">I Spent</button>
         <button id="modalTabIncome" onclick="setModalType('income')" class="py-2.5 rounded-xl text-xs font-extrabold transition text-slate-500 dark:text-slate-400">I Received</button>
       </div>
-      <!-- Modern Purple Pill Voice Button -->
+
+      <!-- Voice Button -->
       <div class="mb-4">
-       <button 
+        <button 
           type="button" 
           id="btnVoiceAdd"
           onclick="startVoiceExpense()" 
@@ -1028,6 +955,8 @@
           </div>
           <span class="text-[10px] font-medium opacity-70 bg-purple-200/60 dark:bg-purple-900/60 text-purple-800 dark:text-purple-300 px-2 py-0.5 rounded-full">Tap & Speak</span>
         </button>
+      </div>
+
       <div class="bg-slate-50 dark:bg-black/30 rounded-2xl p-4 border border-slate-200/70 dark:border-white/5 mb-4 text-center">
         <span id="lblEnterAmount" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">ENTER AMOUNT</span>
         <div class="flex items-center justify-center gap-1.5">
@@ -1036,7 +965,7 @@
         </div>
       </div>
 
-      <!-- 8 Complete Categories Grid -->
+      <!-- 8 Categories Grid -->
       <div id="categoryPickerContainer" class="mb-4">
         <span id="lblSelectCategory" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-2 px-1">Select a Category</span>
         <div class="grid grid-cols-4 gap-2">
@@ -1091,12 +1020,13 @@
           <button id="btnClearReceipt" onclick="clearReceiptPhoto()" class="hidden text-[10px] text-rose-500 font-bold hover:underline">Remove</button>
         </div>
         <div class="flex flex-col gap-2">
-         <label onclick="if(!isProUser()){ event.preventDefault(); openProSubModal(); showToast('Bill Scan requires PRO Subscription 👑'); }" class="border-2 border-dashed border-purple-400/50 dark:border-purple-500/30 rounded-2xl p-3 flex items-center justify-center gap-2 cursor-pointer bg-purple-50/50 dark:bg-purple-500/5 hover:bg-purple-100/50 dark:hover:bg-purple-500/10 transition">
+          <label onclick="if(!isProUser()){ event.preventDefault(); openProSubModal(); showToast('Bill Scan requires PRO Subscription 👑'); }" class="border-2 border-dashed border-purple-400/50 dark:border-purple-500/30 rounded-2xl p-3 flex items-center justify-center gap-2 cursor-pointer bg-purple-50/50 dark:bg-purple-500/5 hover:bg-purple-100/50 dark:hover:bg-purple-500/10 transition">
             <i data-lucide="scan-line" class="w-4 h-4 text-purple-600 dark:text-purple-400 animate-pulse"></i>
             <span id="ocrStatusText" class="text-xs font-bold text-purple-700 dark:text-purple-300">Scan Bill / Auto-Fill Amount</span>
             <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md bg-amber-400/20 text-amber-600 dark:text-amber-300 border border-amber-400/30">PRO</span>
             <input type="file" id="receiptFileInput" accept="image/*" onchange="handleSmartReceiptScan(event)" class="hidden">
           </label>
+          <img id="receiptPreviewImg" class="hidden w-full max-h-32 object-cover rounded-xl border border-slate-200 dark:border-white/10" alt="Receipt Preview">
         </div>
       </div>
 
@@ -1232,7 +1162,7 @@
     </div>
   </div>
 
-  <!-- MODAL: PRO SUBSCRIPTION PAYWALL (FOR CSV EXPORT) -->
+  <!-- MODAL: PRO SUBSCRIPTION PAYWALL -->
   <div id="proSubModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-sm app-card rounded-3xl p-6 relative shadow-2xl">
       <button onclick="closeProSubModal()" class="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-400">✕</button>
@@ -1272,26 +1202,26 @@
     </div>
   </div>
 
-  <!-- DRAWER: KHARCHABOOKS -->
+  <!-- DRAWER: KHARCHABOOKS (ADAPTIVE LIGHT & DARK MODE) -->
   <div id="booksDrawer" onclick="closeBooksDrawer()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex justify-start">
-    <div onclick="event.stopPropagation()" class="fixed left-0 top-0 w-4/5 max-w-xs mcb-drawer-gradient h-[100dvh] max-h-[100dvh] overflow-y-auto p-5 flex flex-col justify-between text-white shadow-2xl">
+    <div onclick="event.stopPropagation()" class="fixed left-0 top-0 w-4/5 max-w-xs mcb-drawer-gradient h-[100dvh] max-h-[100dvh] overflow-y-auto p-5 flex flex-col justify-between text-slate-800 dark:text-white shadow-2xl">
       <div>
-        <div class="flex justify-between items-center pb-4 border-b border-white/10">
+        <div class="flex justify-between items-center pb-4 border-b border-purple-200/80 dark:border-white/15">
           <div class="flex items-center gap-2">
             <div class="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center text-xs font-black shadow-md">ET</div>
-            <h3 id="drawerHeaderTitle" class="text-xs font-extrabold tracking-wider uppercase text-purple-200">KharchaBooks Folder</h3>
+            <h3 id="drawerHeaderTitle" class="text-xs font-extrabold tracking-wider uppercase text-purple-700 dark:text-purple-200">KharchaBooks Folder</h3>
           </div>
-          <button onclick="closeBooksDrawer()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs text-white hover:bg-white/20 active:scale-90 transition">✕</button>
+          <button onclick="closeBooksDrawer()" class="w-8 h-8 rounded-full bg-purple-100 dark:bg-white/15 flex items-center justify-center text-xs text-purple-700 dark:text-white hover:bg-purple-200 dark:hover:bg-white/25 active:scale-90 transition">✕</button>
         </div>
         <div id="booksListContainer" class="mt-4 space-y-2"></div>
-        <div class="mt-4 pt-3 border-t border-white/10">
-          <input type="text" id="newBookInput" placeholder="New Book (e.g. Office Khata)" class="w-full bg-[#11131f] border border-white/10 rounded-xl px-3 py-2 text-xs text-white mb-2 focus:outline-none focus:border-purple-500">
-          <button onclick="createNewBook()" id="btnCreateNewBook" class="w-full py-2.5 bg-purple-500/20 text-purple-200 border border-purple-500/30 text-xs font-extrabold rounded-xl hover:bg-purple-500/30 transition">
+        <div class="mt-4 pt-3 border-t border-purple-200/80 dark:border-white/15">
+          <input type="text" id="newBookInput" placeholder="New Book (e.g. Office Khata)" class="w-full bg-white dark:bg-white/10 border border-purple-200 dark:border-white/15 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-purple-200/60 mb-2 focus:outline-none focus:border-purple-500">
+          <button onclick="createNewBook()" id="btnCreateNewBook" class="w-full py-2.5 bg-purple-600 dark:bg-white/15 text-white dark:text-purple-100 border border-purple-600 dark:border-white/25 text-xs font-extrabold rounded-xl hover:bg-purple-500 dark:hover:bg-white/25 transition shadow-sm">
             + Create New Book
           </button>
         </div>
       </div>
-      <div id="drawerFooterText" class="pt-4 border-t border-white/10 text-[10px] text-slate-400 text-center font-bold">
+      <div id="drawerFooterText" class="pt-4 border-t border-purple-200/80 dark:border-white/15 text-[10px] text-slate-500 dark:text-purple-200/80 text-center font-bold">
         Expense Tracker • Native Multi-Book
       </div>
     </div>
@@ -1321,20 +1251,21 @@
       </div>
     </div>
   </div>
-<!-- ==================== 3. JAVASCRIPT ENGINE ==================== -->
+
+  <!-- ==================== 3. JAVASCRIPT ENGINE ==================== -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').catch(() => {});
       });
     }
-function syncStatusBarTheme(isDark) {
-  const metaTheme = document.getElementById('themeColorMeta');
-  if (!metaTheme) return;
 
-  // Top purple header/card ke hisaab se colors
-  metaTheme.setAttribute('content', isDark ? '#1e0b36' : '#4c1d95');
-}
+    function syncStatusBarTheme(isDark) {
+      const metaTheme = document.getElementById('themeColorMeta');
+      if (!metaTheme) return;
+      metaTheme.setAttribute('content', isDark ? '#1e0b36' : '#4c1d95');
+    }
+
     let appAudioCtx = null;
     function playTactileUiSound() {
       try {
@@ -1427,7 +1358,7 @@ function syncStatusBarTheme(isDark) {
       }
     }
 
-   function showAppWorkspace() {
+    function showAppWorkspace() {
       const landing = document.getElementById('landingShowcaseSection');
       const app = document.getElementById('mainAppSection');
 
@@ -1471,7 +1402,8 @@ function syncStatusBarTheme(isDark) {
     function verifyAppModePersistence() {
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
                            window.navigator.standalone === true || 
-                           document.referrer.includes('android-app://');
+                           document.referrer.includes('android-app://') ||
+                           localStorage.getItem('EXPENSE_TRACKER_PWA_INSTALLED') === 'true';
 
       if (isStandalone) {
         showAppWorkspace();
@@ -1535,7 +1467,6 @@ function syncStatusBarTheme(isDark) {
     let modalCategoryIcon = '🍔';
     let currentFilterCat = 'all';
 
-    // CHANGE 3: Unified Native Status Bar Sync (iPhone + Android, Light & Dark)
     function updateNativeStatusBar() {
       const isDark = document.documentElement.classList.contains('dark');
       const appSection = document.getElementById('mainAppSection');
@@ -1545,7 +1476,6 @@ function syncStatusBarTheme(isDark) {
       let barColor = isDark ? '#08090d' : '#F6F8FC';
       let iosStyle = isDark ? 'black-translucent' : 'default';
 
-      // On mobile dashboard, the top banner is deep purple (#1e1b4b) in both light & dark modes
       if (isAppOpen && isMobile && currentActiveTab === 'dashboard') {
         barColor = '#1e1b4b';
         iosStyle = 'black-translucent';
@@ -1735,7 +1665,8 @@ function syncStatusBarTheme(isDark) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       if (window.lucide) lucide.createIcons();
     }
-function clearReceiptPhoto() {
+
+    function clearReceiptPhoto() {
       attachedReceiptBase64 = null;
       const fileInput = document.getElementById('receiptFileInput');
       if (fileInput) fileInput.value = '';
@@ -1747,33 +1678,24 @@ function clearReceiptPhoto() {
       const clearBtn = document.getElementById('btnClearReceipt');
       if (clearBtn) clearBtn.classList.add('hidden');
       const statusTxt = document.getElementById('ocrStatusText');
-      if (statusTxt) statusTxt.textContent = settings.language === 'ur' ? "بل اسکین کریں" : "Scan Bill / Auto-Fill Items";
+      if (statusTxt) statusTxt.textContent = settings.language === 'ur' ? "بل اسکین کریں" : "Scan Bill / Auto-Fill Amount";
     }
 
     // ==========================================
     // PRO SUBSCRIPTION & GEMINI AI MODULE
     // ==========================================
-    const DAILY_FREE_AI_LIMIT = 3;
-
     function isProUser() {
       return localStorage.getItem(PRO_SUB_KEY) === 'true';
     }
 
     function openProSubModal() {
-      const m = document.getElementById('proSubModal');
-      if (m) {
-        m.classList.remove('hidden');
-        m.style.setProperty('display', 'flex', 'important');
-      }
+      closeAllModals('proSubModal');
+      showModalById('proSubModal');
       if (window.lucide) lucide.createIcons();
     }
 
     function closeProSubModal() {
-      const m = document.getElementById('proSubModal');
-      if (m) {
-        m.classList.add('hidden');
-        m.style.setProperty('display', 'none', 'important');
-      }
+      hideModalById('proSubModal');
     }
 
     function openProWhatsAppUpgrade() {
@@ -1784,7 +1706,6 @@ function clearReceiptPhoto() {
     function verifyProActivationCode() {
       const input = document.getElementById('proActivationCodeInput');
       const code = (input ? input.value : '').trim().toUpperCase();
-      // Valid activation keys (you can change/add keys anytime)
       const validKeys = ['ETPRO2026', 'ZEESHANPRO', 'PROUNLOCK'];
       if (validKeys.includes(code)) {
         localStorage.setItem(PRO_SUB_KEY, 'true');
@@ -1828,7 +1749,6 @@ function clearReceiptPhoto() {
       }
     }
 
-    // CHANGE 5: Fixed Gemini API Helper (Calls /api/gemini backend securely)
     async function callGeminiBackend(prompt, imageBase64 = null, mimeType = 'image/jpeg') {
       const response = await fetch('/api/gemini', {
         method: 'POST',
@@ -1907,26 +1827,6 @@ function clearReceiptPhoto() {
         }
       };
       reader.readAsDataURL(file);
-    }
-
-    function openAddModal() {
-      const amt = document.getElementById('modalAmountInput');
-      const ttl = document.getElementById('modalTitleInput');
-      const cIn = document.getElementById('customOtherInput');
-      const cBox = document.getElementById('customOtherBox');
-      if (amt) amt.value = '';
-      if (ttl) ttl.value = '';
-      if (cIn) cIn.value = '';
-      if (cBox) cBox.classList.add('hidden');
-      clearReceiptPhoto();
-      setModalType('expense');
-      selectCategory('Food/Drink', '🍔');
-      const m = document.getElementById('addModal');
-      if (m) {
-        m.classList.remove('hidden');
-        m.style.setProperty('display', 'flex', 'important');
-      }
-      if (window.lucide) lucide.createIcons();
     }
 
     function startVoiceExpense() {
@@ -2066,7 +1966,7 @@ function clearReceiptPhoto() {
     }
 
     function closeAllModals(exceptId = null) {
-      ['addModal', 'demoModal', 'authModal', 'booksDrawer', 'wipeDateModal'].forEach((id) => {
+      ['addModal', 'demoModal', 'authModal', 'booksDrawer', 'wipeDateModal', 'proSubModal'].forEach((id) => {
         if (id !== exceptId) {
           hideModalById(id);
         }
@@ -2139,6 +2039,13 @@ function clearReceiptPhoto() {
       hideModalById('wipeDateModal');
     }
 
+    function setModalType(type) {
+      modalSelectedType = type;
+      const expBtn = document.getElementById('modalTabExpense');
+      const incBtn = document.getElementById('modalTabIncome');
+      const catBox = document.getElementById('categoryPickerContainer');
+      const customBox = document.getElementById('customOtherBox');
+
       if (type === 'expense') {
         if (expBtn) {
           expBtn.className = "py-2.5 rounded-xl text-xs font-extrabold transition bg-rose-600 text-white shadow-sm";
@@ -2161,7 +2068,7 @@ function clearReceiptPhoto() {
         if (catBox) catBox.classList.add('hidden');
         if (customBox) customBox.classList.add('hidden');
       }
-    
+    }
 
     function selectCategory(catName, icon) {
       modalSelectedCategory = catName;
@@ -2229,11 +2136,10 @@ function clearReceiptPhoto() {
       persist();
       showToast("Transaction saved to book!");
     }
-// CHANGE 2: Demo Mode Backup & Restore (Never lose user's real data)
+
     function injectZeeshanDemoRecords() {
       const currentBook = getActiveBook();
 
-      // Backup user's real data only if not already in demo mode
       if (!isDemoLoaded) {
         const backupPayload = {
           bookId: currentBook.id,
@@ -2507,8 +2413,8 @@ function clearReceiptPhoto() {
         const div = document.createElement('div');
         div.className = `p-3.5 rounded-2xl flex items-center justify-between cursor-pointer border transition ${
           isActive 
-            ? 'bg-purple-600/30 border-purple-400 text-white font-extrabold shadow-md' 
-            : 'bg-white/5 border-white/10 text-slate-300 font-semibold hover:bg-white/10'
+            ? 'bg-purple-600 text-white border-purple-600 dark:bg-white/20 dark:border-purple-300/60 dark:text-white font-extrabold shadow-md' 
+            : 'bg-white/80 dark:bg-white/10 border-purple-200/70 dark:border-white/15 text-slate-700 dark:text-purple-100 font-semibold hover:bg-purple-50 dark:hover:bg-white/15'
         }`;
         div.onclick = () => {
           state.activeBookId = b.id;
@@ -2522,13 +2428,13 @@ function clearReceiptPhoto() {
 
         div.innerHTML = `
           <div class="flex items-center gap-2.5 truncate">
-            <i data-lucide="${isLocked ? 'book' : 'folder'}" class="w-4 h-4 text-purple-400 shrink-0"></i>
+            <i data-lucide="${isLocked ? 'book' : 'folder'}" class="w-4 h-4 ${isActive ? 'text-white dark:text-purple-200' : 'text-purple-600 dark:text-purple-300'} shrink-0"></i>
             <span class="text-xs font-bold truncate">${b.name}</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="text-[10px] font-mono font-bold text-slate-300">${settings.currency || 'Rs.'} ${totalSpent.toLocaleString()}</span>
+            <span class="text-[10px] font-mono font-bold ${isActive ? 'text-purple-100' : 'text-slate-500 dark:text-purple-200/80'}">${settings.currency || 'Rs.'} ${totalSpent.toLocaleString()}</span>
             ${!isLocked ? `
-              <button onclick="event.stopPropagation(); deleteCustomBook('${b.id}')" class="p-1 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition" title="Delete Book">
+              <button onclick="event.stopPropagation(); deleteCustomBook('${b.id}')" class="p-1 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-500 transition" title="Delete Book">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             ` : ''}
@@ -2787,7 +2693,8 @@ function clearReceiptPhoto() {
       renderAuthUI();
       if (window.lucide) lucide.createIcons();
     }
-function renderChart() {
+
+    function renderChart() {
       const ctx = document.getElementById('categoryChart');
       if (!ctx || typeof Chart === 'undefined') return;
 
@@ -2982,10 +2889,11 @@ function renderChart() {
       }
 
       updateNativeStatusBar();
+      syncStatusBarTheme(t === 'dark');
       if (window.lucide) lucide.createIcons();
       if (typeof renderChart === 'function') renderChart();
     }
-syncStatusBarTheme(document.documentElement.classList.contains('dark'));
+
     function toggleTheme() {
       document.documentElement.classList.add('no-transitions');
       const isDark = document.documentElement.classList.toggle('dark');
@@ -3069,7 +2977,6 @@ syncStatusBarTheme(document.documentElement.classList.contains('dark'));
       }
     }
 
-    // CHANGE 4: Paid Subscription Paywall on CSV Export
     function exportToExcelCSV() {
       if (!isProUser()) {
         openProSubModal();
@@ -3205,6 +3112,40 @@ syncStatusBarTheme(document.documentElement.classList.contains('dark'));
       }
     }
 
+    function toggleForgotPasswordView(show) {
+      const stdBox = document.getElementById('authFormStandardBox');
+      const forgotBox = document.getElementById('authForgotPasswordBox');
+      if (show) {
+        if (stdBox) stdBox.classList.add('hidden');
+        if (forgotBox) forgotBox.classList.remove('hidden');
+      } else {
+        if (forgotBox) forgotBox.classList.add('hidden');
+        if (stdBox) stdBox.classList.remove('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function sendPasswordResetLink() {
+      if (!supabaseClient) {
+        showToast("Supabase not initialized.");
+        return;
+      }
+      const email = document.getElementById('forgotEmailInput')?.value.trim();
+      if (!email) {
+        showToast("Please enter your registered email");
+        return;
+      }
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin
+      });
+      if (error) {
+        showToast(error.message);
+      } else {
+        showToast("Password recovery link sent to your email! 📩");
+        toggleForgotPasswordView(false);
+      }
+    }
+
     async function signInWithGoogle() {
       if (!supabaseClient) {
         showToast("Supabase not initialized.");
@@ -3326,7 +3267,7 @@ syncStatusBarTheme(document.documentElement.classList.contains('dark'));
         try {
           await navigator.share({
             title: 'Tracking Expenses by Zeeshan Ali Khan',
-            text: 'Expense Tracker created by zee',
+            text: 'Expense Tracker created by Zee',
             url: window.location.href
           });
         } catch (err) {
@@ -3339,3 +3280,5 @@ syncStatusBarTheme(document.documentElement.classList.contains('dark'));
   </script>
 </body>
 </html>
+
+
