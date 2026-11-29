@@ -217,14 +217,14 @@
     }
     .urdu-font { font-family: 'Noto Nastaliq Urdu', serif !important; }
 
-    /* iPhone / iOS Safari & PWA Layout, Header & Popup Fixes (Android untouched) */
-    @supports (-webkit-touch-callout: none) {
+ @supports (-webkit-touch-callout: none) {
       html,
       body {
         width: 100%;
         max-width: 100vw;
         min-height: 100dvh;
         overflow-x: clip;
+        overscroll-behavior-y: none;
         -webkit-text-size-adjust: 100%;
       }
 
@@ -239,10 +239,11 @@
       #proSubModal,
       #wipeDateModal {
         padding-top: calc(var(--sat) + 16px) !important;
-        padding-bottom: calc(var(--sab) + 16px) !important;
-        padding-left: calc(var(--sal) + 12px) !important;
-        padding-right: calc(var(--sar) + 12px) !important;
+        padding-bottom: calc(var(--sab) + 20px) !important;
+        padding-left: calc(var(--sal) + 14px) !important;
+        padding-right: calc(var(--sar) + 14px) !important;
         align-items: center !important;
+        justify-content: center !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch;
         z-index: 10000 !important;
@@ -253,7 +254,9 @@
       #demoModal > div,
       #proSubModal > div,
       #wipeDateModal > div {
-        max-height: calc(100dvh - var(--sat) - var(--sab) - 32px) !important;
+        width: 100% !important;
+        max-width: 25rem !important;
+        max-height: calc(100dvh - var(--sat) - var(--sab) - 40px) !important;
         border-radius: 28px !important;
         margin: auto !important;
       }
@@ -263,12 +266,6 @@
         z-index: 10001 !important;
       }
     }
-  </style>
-</head>
-<body class="bg-[#F4F7FB] dark:bg-[#070B14] text-slate-800 dark:text-slate-100 min-h-screen selection:bg-blue-600 selection:text-white antialiased">
-  <!-- Dynamic Status Bar Fill for iOS/Android Notch -->
-  <div id="nativeStatusBarFill"></div>
-
   <!-- ==================== 1. PRODUCT SHOWCASE VIEW (CLEAN LANDING PAGE) ==================== -->
   <div id="landingShowcaseSection" class="min-h-screen pb-14 bg-[#F4F7FB] dark:bg-[#070B14] text-slate-800 dark:text-slate-100 transition-colors duration-300">
     
@@ -1551,13 +1548,14 @@
       const isAppOpen = appSection && appSection.style.display !== 'none';
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isMobile = isIOS || window.innerWidth < 768;
+
+      if (!isIOS) return;
 
       let barColor = isDark ? '#070B14' : '#F4F7FB';
       let iosStyle = isDark ? 'black-translucent' : 'default';
 
-      if (isAppOpen && isMobile && currentActiveTab === 'dashboard') {
-        barColor = '#0f172a';
+      if (isAppOpen && currentActiveTab === 'dashboard') {
+        barColor = '#1e3a8a';
         iosStyle = 'black-translucent';
       }
 
@@ -1573,8 +1571,6 @@
       const fill = document.getElementById('nativeStatusBarFill');
       if (fill) fill.style.backgroundColor = barColor;
     }
-
-    window.addEventListener('resize', updateNativeStatusBar);
 
     const i18n = {
       en: { 
