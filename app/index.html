@@ -9,13 +9,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="iosStatusBarMeta">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a" id="themeMeta">
-  <meta id="themeColorMeta" name="theme-color" content="#0f172a">
 
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="app-icon.png">
   <link rel="apple-touch-icon" href="app-icon.png">
 
-  <!-- Tailwind CSS (v3 single load to avoid v2/v3 dark-mode clash) -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -38,26 +37,6 @@
         }
       }
     };
-
-    window.syncPwaStatusBar = function (tabName = 'home', isDark = false) {
-      const themeMeta = document.getElementById('themeMeta');
-      const iosMeta = document.getElementById('iosStatusBarMeta');
-      const onHome = tabName === 'home';
-
-      if (themeMeta) {
-        themeMeta.setAttribute(
-          'content',
-          onHome ? '#1E3A8A' : (isDark ? '#0f172a' : '#F8FAFC')
-        );
-      }
-
-      if (iosMeta) {
-        iosMeta.setAttribute(
-          'content',
-          onHome || isDark ? 'black-translucent' : 'default'
-        );
-      }
-    };
   </script>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,11 +56,15 @@
       --sar: env(safe-area-inset-right, 0px);
     }
 
-    html {
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100dvh;
+      overflow-x: clip;
       background-color: #F4F7FB;
     }
 
-    html.dark {
+    html.dark, body.dark {
       background-color: #070B14;
     }
 
@@ -90,16 +73,13 @@
       font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      background-color: #F4F7FB;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
     }
 
-    body.dark {
-      background-color: #070B14;
-    }
-
-    /* Native Status Bar Backdrop for iOS & Android */
+    /* Native Status Bar Top Notch Fill for iOS & Android */
     #nativeStatusBarFill {
       position: fixed;
       top: 0;
@@ -109,6 +89,16 @@
       z-index: 9999;
       pointer-events: none;
       transition: background-color 0.25s ease;
+    }
+
+    /* Safe Area Header Offset for Non-Home Tabs on Mobile */
+    .mobile-subpage-safe-top {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+    }
+    @media (min-width: 768px) {
+      .mobile-subpage-safe-top {
+        padding-top: 0;
+      }
     }
 
     .font-mono {
@@ -122,7 +112,7 @@
       background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 48%, #090d16 100%) !important;
       border-bottom: 1px solid rgba(96, 165, 250, 0.25);
       box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.55);
-      padding-top: calc(1.25rem + env(safe-area-inset-top, 0px)) !important;
+      padding-top: calc(0.85rem + env(safe-area-inset-top, 0px)) !important;
     }
 
     /* SAPPHIRE GLASS CARD */
@@ -196,17 +186,55 @@
       -webkit-transform: rotateY(180deg) translate3d(0, 0, 1px) !important;
     }
 
-    /* BOOKS DRAWER: Adaptive Sapphire Light & Dark Mode */
+    /* BOOKS DRAWER */
     .mcb-drawer-gradient {
       background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 55%, #e2e8f0 100%) !important;
       border-right: 1px solid rgba(30, 58, 138, 0.16) !important;
       box-shadow: 15px 0 40px rgba(15, 23, 42, 0.16);
-      padding-top: max(3.5rem, env(safe-area-inset-top, 30px)) !important;
+      padding-top: max(3.25rem, calc(env(safe-area-inset-top, 0px) + 1rem)) !important;
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px)) !important;
     }
     .dark .mcb-drawer-gradient {
       background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 48%, #090d16 100%) !important;
       border-right: 1px solid rgba(96, 165, 250, 0.28) !important;
       box-shadow: 15px 0 40px rgba(0, 0, 0, 0.78);
+    }
+
+    /* DRAGGABLE FLOATING FINANCIAL ADVISOR BUBBLE */
+    #floatingAdvisorBubble {
+      position: fixed;
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      z-index: 60;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    #floatingAdvisorBubble:active {
+      cursor: grabbing;
+      transform: scale(0.94);
+    }
+
+    /* NON-BLOCKING SIDE CHAT PANEL (STAYS OPEN WHILE USING APP) */
+    #advisorSidePanel {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      right: calc(12px + env(safe-area-inset-right, 0px));
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      width: min(350px, calc(100vw - 24px - var(--sal) - var(--sar)));
+      z-index: 55;
+      pointer-events: auto;
+    }
+    @media (min-width: 768px) {
+      #advisorSidePanel {
+        top: 20px;
+        right: 20px;
+        bottom: 20px;
+        width: 360px;
+      }
     }
 
     .magnetic-btn { transition: transform 0.18s cubic-bezier(0.25, 1, 0.5, 1); will-change: transform; }
@@ -217,27 +245,23 @@
     }
     .urdu-font { font-family: 'Noto Nastaliq Urdu', serif !important; }
 
- @supports (-webkit-touch-callout: none) {
-      html,
-      body {
-        width: 100%;
-        max-width: 100vw;
-        min-height: 100dvh;
-        overflow-x: clip;
+    @supports (-webkit-touch-callout: none) {
+      html, body {
         overscroll-behavior-y: none;
         -webkit-text-size-adjust: 100%;
       }
 
       #mcbHeaderContainer {
         margin-top: 0 !important;
-        padding-top: calc(var(--sat) + 12px) !important;
+        padding-top: calc(var(--sat) + 10px) !important;
       }
 
       #addModal,
       #authModal,
       #demoModal,
       #proSubModal,
-      #wipeDateModal {
+      #wipeDateModal,
+      #editTxModal {
         padding-top: calc(var(--sat) + 16px) !important;
         padding-bottom: calc(var(--sab) + 20px) !important;
         padding-left: calc(var(--sal) + 14px) !important;
@@ -253,7 +277,8 @@
       #authModal > div,
       #demoModal > div,
       #proSubModal > div,
-      #wipeDateModal > div {
+      #wipeDateModal > div,
+      #editTxModal > div {
         width: 100% !important;
         max-width: 25rem !important;
         max-height: calc(100dvh - var(--sat) - var(--sab) - 40px) !important;
@@ -261,7 +286,7 @@
         margin: auto !important;
       }
 
-   #customToastBox {
+      #customToastBox {
         top: calc(var(--sat) + 12px) !important;
         z-index: 10001 !important;
       }
@@ -269,7 +294,7 @@
   </style>
 </head>
 <body class="bg-[#F4F7FB] dark:bg-[#070B14] text-slate-800 dark:text-slate-100 min-h-screen selection:bg-blue-600 selection:text-white antialiased">
-  <!-- Dynamic Status Bar Fill for iOS/Android Notch -->
+  <!-- Dynamic Status Bar Fill for iOS & Android Notch -->
   <div id="nativeStatusBarFill"></div>
 
   <!-- ==================== 1. PRODUCT SHOWCASE VIEW (CLEAN LANDING PAGE) ==================== -->
@@ -281,7 +306,7 @@
           <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#0f172a] via-[#1e3a8a] to-[#2563eb] flex items-center justify-center text-white font-black shadow-lg shadow-blue-900/30">ET</div>
           <div>
             <h1 class="text-sm font-black tracking-wider uppercase text-slate-900 dark:text-white">EXPENSE TRACKER</h1>
-            <p class="text-[10px] text-blue-700 dark:text-blue-400 font-bold uppercase tracking-widest">NATIVE V2.9</p>
+            <p class="text-[10px] text-blue-700 dark:text-blue-400 font-bold uppercase tracking-widest">NATIVE V2.10</p>
           </div>
         </div>
         <div class="flex items-center gap-3">
@@ -475,11 +500,12 @@
 
     <!-- CLEAN FOOTER -->
     <footer class="max-w-5xl mx-auto px-6 pt-8 pb-4 border-t border-slate-200/50 dark:border-white/10 text-center">
-      <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Expense Tracker Native v2.9 • Created by Zee</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Expense Tracker Native v2.10 • Created by ZEE🖤</p>
     </footer>
 
   </div>
-<!-- ==================== 2. MAIN ACTIVE APP WORKSPACE ==================== -->
+
+  <!-- ==================== 2. MAIN ACTIVE APP WORKSPACE ==================== -->
   <div id="mainAppSection" style="display: none;" class="min-h-screen bg-[#F4F7FB] dark:bg-[#070B14] text-slate-800 dark:text-slate-100 flex-col md:flex-row">
     <div id="customToastBox" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[100] max-w-sm w-[90%] bg-white dark:bg-[#11192e] border border-slate-200/80 dark:border-blue-400/20 p-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transition-all">
       <div class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
@@ -662,6 +688,40 @@
 
         <!-- VIEW 1: DASHBOARD -->
         <div id="viewDashboard" class="space-y-5">
+
+          <!-- MONTH-END ROLLOVER NOTIFICATION BANNER -->
+          <div id="monthRolloverNotice" class="hidden p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-400/25 flex items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <span id="monthRolloverTitle" class="text-[11px] font-black text-slate-900 dark:text-white block">Month End Reset Complete</span>
+                <span id="monthRolloverBody" class="text-[10.5px] text-slate-600 dark:text-slate-300 block leading-snug"></span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="switchTab('transactions')" class="px-2.5 py-1.5 rounded-xl bg-[#1e3a8a] text-white text-[10px] font-extrabold active:scale-95 transition">Records</button>
+              <button type="button" onclick="dismissMonthRolloverNotice()" class="w-6 h-6 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-xs flex items-center justify-center">✕</button>
+            </div>
+          </div>
+
+          <!-- DAILY EXPENSE REMINDER BANNER (WHEN ENABLED IN SETTINGS) -->
+          <div id="dailyExpenseReminderBanner" class="hidden p-3.5 rounded-2xl bg-blue-50/90 dark:bg-blue-950/60 border border-blue-200/90 dark:border-blue-400/25 flex items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-[#1e3a8a] text-white flex items-center justify-center shrink-0">
+                <i data-lucide="bell-ring" class="w-4 h-4"></i>
+              </div>
+              <div class="truncate">
+                <span id="dailyReminderBannerTitle" class="text-[11px] font-black text-slate-900 dark:text-white block truncate">Daily Expense Reminder</span>
+                <span id="dailyReminderBannerSub" class="text-[10px] text-slate-600 dark:text-slate-300 block truncate">Aaj ka expense add kar lo taake hisab update rahe.</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openAddModal()" id="dailyReminderAddBtn" class="px-2.5 py-1.5 rounded-xl bg-[#1e3a8a] text-white text-[10px] font-extrabold active:scale-95 transition">+ Add</button>
+              <button type="button" onclick="dismissDailyReminderToday()" class="w-6 h-6 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-xs flex items-center justify-center">✕</button>
+            </div>
+          </div>
           
           <!-- AI ADVISOR CARD -->
           <div class="p-4 rounded-3xl bg-gradient-to-tr from-slate-100 to-blue-50 dark:from-[#11192e] dark:to-[#172554]/50 border border-blue-200/80 dark:border-blue-400/20 shadow-sm relative overflow-hidden">
@@ -683,7 +743,7 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div class="md:col-span-2 rounded-3xl app-card p-6 flex flex-col justify-between relative overflow-hidden transition-all">
               <div class="flex justify-between items-center text-xs">
-                <span id="lblTotalMonthlySpending" class="font-bold text-slate-400 uppercase text-[10px]">TOTAL MONTHLY SPENDING</span>
+                <span id="lblTotalMonthlySpending" class="font-bold text-slate-400 uppercase text-[10px]">DEC MONTHLY SPENDING</span>
                 <span id="burnBadge" class="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 whitespace-nowrap inline-flex items-center gap-1">
                   Safe Budget 🌿
                 </span>
@@ -696,11 +756,11 @@
 
               <div class="pt-4 border-t border-slate-100 dark:border-white/5 grid grid-cols-2 gap-4">
                 <div>
-                  <span id="lblTotalPaisaAaya" class="text-[10px] font-bold text-slate-400 uppercase block">Total Paisa Aaya</span>
+                  <span id="lblTotalPaisaAaya" class="text-[10px] font-bold text-slate-400 uppercase block">Total Income</span>
                   <span id="dashTotalIncome" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">+Rs. 0</span>
                 </div>
                 <div>
-                  <span id="lblTotalPaisaGaya" class="text-[10px] font-bold text-slate-400 uppercase block">Total Paisa Gaya</span>
+                  <span id="lblTotalPaisaGaya" class="text-[10px] font-bold text-slate-400 uppercase block">DEC TOTAL EXPENSE</span>
                   <span id="dashTotalExpense" class="text-sm font-extrabold text-rose-500 dark:text-rose-400 font-mono">-Rs. 0</span>
                 </div>
               </div>
@@ -801,7 +861,7 @@
         </div>
 
         <!-- VIEW 2: CALENDAR -->
-        <div id="viewCalendar" class="hidden space-y-5">
+        <div id="viewCalendar" class="hidden space-y-5 mobile-subpage-safe-top">
           <div class="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-white/10 md:hidden">
             <h2 class="text-base font-extrabold text-slate-900 dark:text-white" id="calMobileHeaderTitle">Monthly Calendar</h2>
             <span class="text-[10px] font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 px-2.5 py-1 rounded-xl">Daily Ledger</span>
@@ -836,9 +896,9 @@
         </div>
 
         <!-- VIEW 3: TRANSACTIONS RECORD -->
-        <div id="viewTransactions" class="hidden space-y-4">
+        <div id="viewTransactions" class="hidden space-y-4 mobile-subpage-safe-top">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center justify-between sm:justify-start gap-3">
               <h2 id="lblAllTransactions" class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">All Book Transactions</h2>
               <button onclick="exportToExcelCSV()" class="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold rounded-lg border border-emerald-200 dark:border-emerald-500/20 flex items-center gap-1.5 transition active:scale-95">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
@@ -860,6 +920,9 @@
             </div>
           </div>
 
+          <!-- Monthly Archive Summary Strip in Records -->
+          <div id="monthlyArchiveStrip" class="hidden flex gap-2 overflow-x-auto no-scrollbar py-1"></div>
+
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
             <input type="text" id="ledgerSearchInput" oninput="handleLedgerSearch()" placeholder="Search transactions by note, category, or amount..." class="w-full bg-white dark:bg-[#0d1322] border border-slate-200 dark:border-white/10 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-blue-500 shadow-sm transition">
@@ -869,10 +932,10 @@
         </div>
 
         <!-- VIEW 4: SETTINGS -->
-        <div id="viewSettings" class="hidden space-y-5 max-w-2xl mx-auto">
+        <div id="viewSettings" class="hidden space-y-5 max-w-2xl mx-auto mobile-subpage-safe-top">
           <div class="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-white/10 md:hidden">
             <h2 class="text-base font-extrabold text-slate-900 dark:text-white" id="settingsMobileHeaderTitle">Settings</h2>
-            <span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-white/5 px-2.5 py-1 rounded-xl">v2.9</span>
+            <span class="text-[10px] font-bold text-slate-400 bg-slate-100 dark:bg-white/5 px-2.5 py-1 rounded-xl">v2.10</span>
           </div>
 
           <div class="app-card rounded-3xl p-5 md:p-6 space-y-4">
@@ -930,6 +993,17 @@
                   <span>Invite Link</span>
                 </button>
               </div>
+
+              <!-- DAILY EXPENSE NOTIFICATION REMINDER -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Daily Expense Reminder</span>
+                  <span id="dailyReminderStatusText" class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-tight">Off • Rozana kharcha add karne ka reminder</span>
+                </div>
+                <button type="button" onclick="toggleDailyExpenseReminder()" id="btnDailyReminderToggle" class="w-36 shrink-0 py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-400/25 text-[11px] font-black uppercase tracking-wider text-blue-800 dark:text-blue-300 hover:opacity-80 active:scale-95 transition text-center">
+                  Turn On
+                </button>
+              </div>
             </div>
 
             <div>
@@ -952,7 +1026,7 @@
               </div>
             </div>
 
-            <!-- Soft Light-Sapphire Save Settings Button Matching AI Financial Advisor -->
+            <!-- Save Settings Button -->
             <button onclick="saveAppSettings()" id="lblSaveAppSettings" class="w-full py-3 rounded-2xl bg-gradient-to-tr from-slate-100 to-blue-50 dark:from-[#11192e] dark:to-[#172554]/60 border border-blue-200/80 dark:border-blue-400/25 text-blue-800 dark:text-blue-300 font-extrabold text-xs uppercase tracking-wider shadow-sm hover:opacity-90 active:scale-95 transition">
               Save Settings
             </button>
@@ -964,9 +1038,8 @@
             </button>
           </div>
 
-          <!-- ONLY IN SETTINGS: Plain Grey Footer Credit -->
           <div class="text-center pt-3 pb-14 space-y-0.5">
-            <p class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 tracking-wide">Expense Tracker • Production v2.9</p>
+            <p class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 tracking-wide">Expense Tracker • Production v2.10</p>
             <p class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 tracking-wide">Created by Zeeshan Ali Khan</p>
           </div>
         </div>
@@ -1004,15 +1077,69 @@
         </button>
       </nav>
     </div>
-  </div>
 
-  <!-- MODAL: ADD RECORD -->
+    <!-- DRAGGABLE FLOATING FINANCIAL ADVISOR / APP GUIDE BUBBLE -->
+    <button
+      id="floatingAdvisorBubble"
+      type="button"
+      title="Financial Advisor & App Guide (Drag or Tap)"
+      aria-label="Open Financial Advisor Guide"
+      style="right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px));"
+      class="bg-gradient-to-tr from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white border-2 border-white/80 dark:border-blue-300/40 shadow-[0_10px_25px_rgba(30,58,138,0.45)] flex items-center justify-center">
+      <i data-lucide="bot" class="w-5 h-5 pointer-events-none"></i>
+      <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white dark:border-[#0d1322] pointer-events-none"></span>
+    </button>
+
+    <!-- SIDE CHAT PANEL (NON-BLOCKING: STAYS OPEN WHILE USING REST OF APP) -->
+    <div id="advisorSidePanel" class="hidden rounded-3xl bg-white/95 dark:bg-[#0d1322]/95 backdrop-blur-xl border border-slate-200 dark:border-white/15 shadow-2xl flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="p-3.5 bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+          </div>
+          <div class="truncate">
+            <h3 id="advisorModalTitle" class="text-xs font-black tracking-wide uppercase truncate">App Guide & Help</h3>
+            <p id="advisorModalSub" class="text-[9.5px] text-blue-200 font-semibold truncate">Stays open • English & اردو</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleAdvisorLanguage()" id="advisorLangToggleBtn" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-extrabold text-white border border-white/20 transition">
+            اردو
+          </button>
+          <button type="button" onclick="closeAdvisorChatModal()" title="Minimize to Floating Icon" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs text-white">✕</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Quick FAQ Chips -->
+      <div id="advisorQuickChips" class="px-3 py-2 bg-slate-50 dark:bg-white/5 border-b border-slate-200/80 dark:border-white/10 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
+
+      <!-- Messages Feed -->
+      <div id="advisorChatMessages" class="p-3.5 space-y-2.5 overflow-y-auto flex-1 no-scrollbar"></div>
+
+      <!-- Input Box -->
+      <form onsubmit="handleAdvisorFormSubmit(event)" class="p-2.5 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0d1322] flex items-center gap-2 shrink-0">
+        <input type="text" id="advisorChatInput" placeholder="Ask anything about the app..." class="flex-1 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+        <button type="submit" id="advisorSendBtn" class="px-3 py-2 rounded-xl bg-[#1e3a8a] hover:bg-[#2563eb] text-white text-xs font-extrabold active:scale-95 transition">Send</button>
+      </form>
+    </div>
+  </div>
+<!-- MODAL: ADD RECORD -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end md:items-center justify-center md:p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#0d1322] rounded-t-[32px] md:rounded-3xl p-6 border-t md:border border-slate-200/80 dark:border-white/10 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
-      <div class="flex justify-between items-center mb-4">
+      <div class="flex justify-between items-center mb-3">
         <span id="lblNewRecord" class="text-xs font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase">New Record</span>
         <button onclick="closeAddModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-500 dark:text-slate-300 hover:text-slate-800">✕</button>
       </div>
+
+      <!-- Quick Presets + Last Entry Repeat Hint -->
+      <div class="mb-3 flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="applyQuickExpensePreset('Chai', 120, 'Food/Drink', '🍔')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:border-blue-500 transition">☕ Chai 120</button>
+        <button type="button" onclick="applyQuickExpensePreset('Lunch', 650, 'Food/Drink', '🍔')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:border-blue-500 transition">🍱 Lunch 650</button>
+        <button type="button" onclick="applyQuickExpensePreset('Fuel', 1500, 'Fuel', '⛽')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:border-blue-500 transition">⛽ Fuel 1500</button>
+        <button type="button" id="lastEntryRepeatBtn" onclick="applyLastTransactionPreset()" class="hidden px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/30 text-[10px] font-extrabold text-blue-800 dark:text-blue-300 transition"></button>
+      </div>
+
       <div class="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-black/40 p-1.5 rounded-2xl mb-4 border border-slate-200/50 dark:border-white/5">
         <button id="modalTabExpense" onclick="setModalType('expense')" class="py-2.5 rounded-xl text-xs font-extrabold transition bg-rose-600 text-white shadow-sm">I Spent</button>
         <button id="modalTabIncome" onclick="setModalType('income')" class="py-2.5 rounded-xl text-xs font-extrabold transition text-slate-500 dark:text-slate-400">I Received</button>
@@ -1113,12 +1240,37 @@
     </div>
   </div>
 
+  <!-- MODAL: EDIT RECORD (IN RECORDS TAB) -->
+  <div id="editTxModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm app-card rounded-3xl p-6 relative shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">Edit Record</h3>
+        <button type="button" onclick="closeEditTxModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-400 hover:text-slate-800">✕</button>
+      </div>
+      <input type="hidden" id="editTxIdInput">
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Amount</label>
+        <input type="number" id="editTxAmountInput" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm font-bold font-mono text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Detail / Title</label>
+        <input type="text" id="editTxTitleInput" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Date</label>
+        <input type="date" id="editTxDateInput" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+      </div>
+      <button type="button" onclick="saveEditedTransaction()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white font-extrabold text-xs uppercase tracking-wider shadow-lg active:scale-95 transition">
+        Update Record
+      </button>
+    </div>
+  </div>
+
   <!-- MODAL: AUTH & FORGOT PASSWORD FLOW -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-sm app-card rounded-3xl p-6 relative shadow-2xl">
       <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-400 hover:text-slate-800 dark:hover:text-white">✕</button>
 
-      <!-- Standard Login/Signup Box -->
       <div id="authFormStandardBox">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white font-extrabold flex items-center justify-center mb-3 shadow-lg shadow-blue-900/30">
           <i data-lucide="cloud" class="w-6 h-6"></i>
@@ -1141,7 +1293,7 @@
 
           <div>
             <label id="lblAuthNameInput" class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Full Name</label>
-          <input type="text" id="authNameInput" placeholder="Zeeshan Ali Khan" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+            <input type="text" id="authNameInput" placeholder="Zeeshan Ali Khan" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
           </div>
 
           <div>
@@ -1184,7 +1336,6 @@
         </div>
       </div>
 
-      <!-- Forgot Password View -->
       <div id="authForgotPasswordBox" class="hidden">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-500 text-white font-extrabold flex items-center justify-center mb-3 shadow-lg shadow-amber-500/30">
           <i data-lucide="key" class="w-6 h-6"></i>
@@ -1279,7 +1430,7 @@
     </div>
   </div>
 
-  <!-- DRAWER: KHARCHABOOKS (ADAPTIVE SAPPHIRE LIGHT & DARK MODE) -->
+  <!-- DRAWER: KHARCHABOOKS -->
   <div id="booksDrawer" onclick="closeBooksDrawer()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex justify-start">
     <div onclick="event.stopPropagation()" class="fixed left-0 top-0 w-4/5 max-w-xs mcb-drawer-gradient h-[100dvh] max-h-[100dvh] overflow-y-auto p-5 flex flex-col justify-between text-slate-800 dark:text-white shadow-2xl">
       <div>
@@ -1337,16 +1488,6 @@
       });
     }
 
-    function syncStatusBarTheme(isDark) {
-      const metaTheme = document.getElementById('themeColorMeta');
-      if (metaTheme) {
-        metaTheme.setAttribute('content', isDark ? '#0f172a' : '#1e3a8a');
-      }
-      if (typeof updateNativeStatusBar === 'function') {
-        updateNativeStatusBar();
-      }
-    }
-
     let appAudioCtx = null;
     function playTactileUiSound() {
       try {
@@ -1394,9 +1535,7 @@
 
       const openWorkspaceSafely = () => {
         try {
-          if (typeof showAppWorkspace === 'function') {
-            showAppWorkspace();
-          }
+          if (typeof showAppWorkspace === 'function') showAppWorkspace();
         } catch (err) {
           console.error('showAppWorkspace error:', err);
         } finally {
@@ -1411,9 +1550,7 @@
           const { outcome } = await deferredPrompt.userChoice;
           if (outcome === 'accepted') {
             localStorage.setItem('EXPENSE_TRACKER_PWA_INSTALLED', 'true');
-            if (typeof showToast === 'function') {
-              showToast("App installed successfully! 🎉");
-            }
+            if (typeof showToast === 'function') showToast("App installed successfully! 🎉");
             setTimeout(openWorkspaceSafely, 800);
           } else {
             openWorkspaceSafely();
@@ -1471,6 +1608,9 @@
         console.error('render error:', e);
       }
 
+      initDraggableAdvisorBubble();
+      syncDailyExpenseReminder();
+
       try {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
@@ -1517,6 +1657,11 @@
     const BALANCE_PRIVACY_KEY = 'EXPENSE_TRACKER_BALANCE_HIDDEN';
     const DEMO_BACKUP_KEY = 'EXPENSE_TRACKER_DEMO_USER_BACKUP_V1';
     const PRO_SUB_KEY = 'EXPENSE_TRACKER_PRO_ACTIVE_V1';
+    const ADVISOR_POS_KEY = 'EXPENSE_TRACKER_ADVISOR_POS_V1';
+    const ACTIVE_MONTH_KEY = 'EXPENSE_TRACKER_ACTIVE_YM_V1';
+    const MONTH_ROLLOVER_NOTICE_KEY = 'EXPENSE_TRACKER_ROLLOVER_NOTICE_V1';
+    const DAILY_REMINDER_DISMISSED_KEY = 'EXPENSE_TRACKER_DAILY_REMINDER_DISMISSED_V1';
+    const DAILY_NOTIFIED_DATE_KEY = 'EXPENSE_TRACKER_DAILY_NOTIFIED_DATE_V1';
 
     let currentUser = JSON.parse(localStorage.getItem(AUTH_KEY)) || null;
     let isDemoLoaded = !!localStorage.getItem(DEMO_BACKUP_KEY);
@@ -1539,7 +1684,8 @@
       budgetCap: 100000,
       currency: 'Rs.',
       theme: 'dark',
-      language: 'en'
+      language: 'en',
+      dailyReminderEnabled: false
     };
 
     let calDate = new Date();
@@ -1548,28 +1694,260 @@
     let modalCategoryIcon = '🍔';
     let currentFilterCat = 'all';
 
+    /* MONTH HELPERS & AUTOMATIC MONTH-END ROLLOVER */
+    const SHORT_MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+    function getCurrentYearMonth() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getMonthShortLabel(ymStr) {
+      if (!ymStr || ymStr.length < 7) return SHORT_MONTH_NAMES[new Date().getMonth()];
+      const mIdx = parseInt(ymStr.slice(5, 7), 10) - 1;
+      return SHORT_MONTH_NAMES[mIdx] || SHORT_MONTH_NAMES[new Date().getMonth()];
+    }
+
+    function checkAndHandleMonthRollover(currentBook) {
+      const currentYM = getCurrentYearMonth();
+      const savedYM = localStorage.getItem(ACTIVE_MONTH_KEY);
+
+      if (!savedYM) {
+        localStorage.setItem(ACTIVE_MONTH_KEY, currentYM);
+        return;
+      }
+
+      if (savedYM !== currentYM) {
+        const prevMonthShort = getMonthShortLabel(savedYM);
+        const currMonthShort = getMonthShortLabel(currentYM);
+        const curr = settings.currency || 'Rs.';
+
+        let prevMonthSpent = 0;
+        currentBook.transactions.forEach((t) => {
+          if (t.type === 'expense' && t.rawDate && t.rawDate.startsWith(savedYM)) {
+            prevMonthSpent += Number(t.amount) || 0;
+          }
+        });
+
+        const noticePayload = {
+          prevYM: savedYM,
+          currYM: currentYM,
+          prevMonthShort,
+          currMonthShort,
+          prevMonthSpent,
+          curr
+        };
+
+        localStorage.setItem(MONTH_ROLLOVER_NOTICE_KEY, JSON.stringify(noticePayload));
+        localStorage.setItem(ACTIVE_MONTH_KEY, currentYM);
+
+        if (settings.dailyReminderEnabled && 'Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification("Expense Tracker • Month End", {
+              body: `${prevMonthShort} ended (${curr} ${prevMonthSpent.toLocaleString()} spent). ${currMonthShort} monthly spending started fresh at 0!`
+            });
+          } catch (e) {}
+        }
+      }
+    }
+
+    function renderMonthRolloverNotice() {
+      const box = document.getElementById('monthRolloverNotice');
+      const titleEl = document.getElementById('monthRolloverTitle');
+      const bodyEl = document.getElementById('monthRolloverBody');
+      if (!box || !bodyEl) return;
+
+      const raw = localStorage.getItem(MONTH_ROLLOVER_NOTICE_KEY);
+      if (!raw) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      try {
+        const info = JSON.parse(raw);
+        const isUr = settings.language === 'ur';
+        if (titleEl) {
+          titleEl.textContent = isUr
+            ? `${info.prevMonthShort} مہینہ مکمل • ${info.currMonthShort} نیا آغاز`
+            : `${info.prevMonthShort} Month Ended • ${info.currMonthShort} Started Fresh`;
+        }
+        bodyEl.textContent = isUr
+          ? `${info.prevMonthShort} کا کل خرچ ${info.curr} ${Number(info.prevMonthSpent).toLocaleString()} ریکارڈز میں محفوظ ہے۔ ${info.currMonthShort} کا ماہانہ خرچ 0 سے شروع ہو گیا ہے۔`
+          : `${info.prevMonthShort} total spending (${info.curr} ${Number(info.prevMonthSpent).toLocaleString()}) is saved in Records. ${info.currMonthShort} monthly spending is now reset to 0.`;
+        box.classList.remove('hidden');
+      } catch (e) {
+        box.classList.add('hidden');
+      }
+    }
+
+    function dismissMonthRolloverNotice() {
+      localStorage.removeItem(MONTH_ROLLOVER_NOTICE_KEY);
+      const box = document.getElementById('monthRolloverNotice');
+      if (box) box.classList.add('hidden');
+    }
+
+    /* DAILY EXPENSE REMINDER (SETTINGS TOGGLE + DAILY ALERT) */
+    function renderDailyReminderSettingsUI() {
+      const statusEl = document.getElementById('dailyReminderStatusText');
+      const btnEl = document.getElementById('btnDailyReminderToggle');
+      const enabled = !!settings.dailyReminderEnabled;
+
+      if (statusEl) {
+        statusEl.textContent = enabled
+          ? "On • Rozana kharcha add karne ka reminder active hai"
+          : "Off • Rozana kharcha add karne ka reminder";
+      }
+      if (btnEl) {
+        btnEl.textContent = enabled ? "On ✓" : "Turn On";
+        btnEl.className = enabled
+          ? "w-36 shrink-0 py-2 px-3 rounded-xl bg-emerald-600 text-white text-[11px] font-black uppercase tracking-wider shadow-sm active:scale-95 transition text-center"
+          : "w-36 shrink-0 py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-400/25 text-[11px] font-black uppercase tracking-wider text-blue-800 dark:text-blue-300 hover:opacity-80 active:scale-95 transition text-center";
+      }
+    }
+
+    async function toggleDailyExpenseReminder() {
+      settings.dailyReminderEnabled = !settings.dailyReminderEnabled;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      renderDailyReminderSettingsUI();
+
+      if (settings.dailyReminderEnabled) {
+        localStorage.removeItem(DAILY_REMINDER_DISMISSED_KEY);
+        if ('Notification' in window && Notification.permission !== 'granted') {
+          try {
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+              new Notification("Expense Tracker", {
+                body: "Daily reminder on! Aaj ka expense add kar lo."
+              });
+            }
+          } catch (e) {}
+        }
+        showToast("Daily expense reminder turned ON! 🔔");
+        syncDailyExpenseReminder();
+      } else {
+        const banner = document.getElementById('dailyExpenseReminderBanner');
+        if (banner) banner.classList.add('hidden');
+        showToast("Daily expense reminder turned OFF.");
+      }
+    }
+
+    function syncDailyExpenseReminder() {
+      renderDailyReminderSettingsUI();
+      const banner = document.getElementById('dailyExpenseReminderBanner');
+      const titleEl = document.getElementById('dailyReminderBannerTitle');
+      const subEl = document.getElementById('dailyReminderBannerSub');
+      const addBtn = document.getElementById('dailyReminderAddBtn');
+      if (!banner) return;
+
+      if (!settings.dailyReminderEnabled) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      const dismissedDate = localStorage.getItem(DAILY_REMINDER_DISMISSED_KEY);
+      const currentBook = getActiveBook();
+      const hasEntryToday = currentBook.transactions.some(t => t.rawDate === todayStr);
+      const isUr = settings.language === 'ur';
+
+      if (titleEl) titleEl.textContent = isUr ? 'روزانہ اخراجات یاد دہانی' : 'Daily Expense Reminder';
+      if (subEl) subEl.textContent = isUr ? 'آج کا خرچ شامل کر لیں تاکہ حساب مکمل رہے۔' : 'Aaj ka expense add kar lo taake hisab update rahe.';
+      if (addBtn) addBtn.textContent = isUr ? '+ درج کریں' : '+ Add';
+
+      if (hasEntryToday || dismissedDate === todayStr) {
+        banner.classList.add('hidden');
+      } else {
+        banner.classList.remove('hidden');
+        const lastNotified = localStorage.getItem(DAILY_NOTIFIED_DATE_KEY);
+        if (lastNotified !== todayStr) {
+          localStorage.setItem(DAILY_NOTIFIED_DATE_KEY, todayStr);
+          if ('Notification' in window && Notification.permission === 'granted') {
+            try {
+              new Notification("Expense Tracker", {
+                body: "Aaj ka expense add kar lo!"
+              });
+            } catch (e) {}
+          }
+        }
+      }
+    }
+
+    function dismissDailyReminderToday() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      localStorage.setItem(DAILY_REMINDER_DISMISSED_KEY, todayStr);
+      const banner = document.getElementById('dailyExpenseReminderBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    /* EDIT RECORD IN RECORDS TAB */
+    function openEditTxModal(id) {
+      const currentBook = getActiveBook();
+      const tx = currentBook.transactions.find(t => t.id === id);
+      if (!tx) return;
+      closeAllModals('editTxModal');
+      document.getElementById('editTxIdInput').value = tx.id;
+      document.getElementById('editTxAmountInput').value = tx.amount;
+      document.getElementById('editTxTitleInput').value = tx.title;
+      document.getElementById('editTxDateInput').value = tx.rawDate || new Date().toISOString().split('T')[0];
+      showModalById('editTxModal');
+    }
+
+    function closeEditTxModal() {
+      hideModalById('editTxModal');
+    }
+
+    function saveEditedTransaction() {
+      const id = Number(document.getElementById('editTxIdInput').value);
+      const newAmt = parseFloat(document.getElementById('editTxAmountInput').value);
+      const newTitle = (document.getElementById('editTxTitleInput').value || '').trim();
+      const newRawDate = document.getElementById('editTxDateInput').value;
+
+      if (!newAmt || newAmt <= 0) {
+        showToast("Please enter a valid amount!");
+        return;
+      }
+
+      const currentBook = getActiveBook();
+      const tx = currentBook.transactions.find(t => t.id === id);
+      if (!tx) return;
+
+      tx.amount = newAmt;
+      if (newTitle) tx.title = newTitle;
+      if (newRawDate) {
+        tx.rawDate = newRawDate;
+        const parsedD = new Date(newRawDate + 'T00:00:00');
+        if (!isNaN(parsedD.getTime())) {
+          tx.date = parsedD.toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+      }
+
+      closeEditTxModal();
+      persist();
+      if (currentActiveTab === 'transactions') renderFullLedger();
+      showToast("Record updated!");
+    }
+
+    /* UNIFIED ANDROID & iOS STATUS BAR SYNC (LIGHT + DARK + ALL TABS) */
     function updateNativeStatusBar() {
       const isDark = document.documentElement.classList.contains('dark');
       const appSection = document.getElementById('mainAppSection');
       const isAppOpen = appSection && appSection.style.display !== 'none';
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-      if (!isIOS) return;
 
       let barColor = isDark ? '#070B14' : '#F4F7FB';
       let iosStyle = isDark ? 'black-translucent' : 'default';
 
-      if (isAppOpen && currentActiveTab === 'dashboard') {
-        barColor = '#1e3a8a';
-        iosStyle = 'black-translucent';
+      if (isAppOpen) {
+        if (currentActiveTab === 'dashboard') {
+          barColor = '#1e3a8a';
+          iosStyle = 'black-translucent';
+        } else if (currentActiveTab === 'transactions' || currentActiveTab === 'calendar' || currentActiveTab === 'settings') {
+          barColor = isDark ? '#070B14' : '#FFFFFF';
+          iosStyle = isDark ? 'black-translucent' : 'default';
+        }
       }
 
       const meta = document.getElementById('themeMeta');
       if (meta) meta.setAttribute('content', barColor);
-
-      const metaTheme = document.getElementById('themeColorMeta');
-      if (metaTheme) metaTheme.setAttribute('content', barColor);
 
       const iosMeta = document.getElementById('iosStatusBarMeta');
       if (iosMeta) iosMeta.setAttribute('content', iosStyle);
@@ -1578,15 +1956,363 @@
       if (fill) fill.style.backgroundColor = barColor;
     }
 
+    function syncStatusBarTheme() {
+      updateNativeStatusBar();
+    }
+
+    /* DRAGGABLE FLOATING ADVISOR BUBBLE + NON-BLOCKING SIDE CHAT PANEL */
+    let advisorBubbleInitialized = false;
+    let advisorInitializedOnce = false;
+    let advisorLang = 'en';
+
+    function initDraggableAdvisorBubble() {
+      const bubble = document.getElementById('floatingAdvisorBubble');
+      if (!bubble || advisorBubbleInitialized) return;
+      advisorBubbleInitialized = true;
+
+      try {
+        const savedPos = JSON.parse(localStorage.getItem(ADVISOR_POS_KEY));
+        if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+          const maxX = Math.max(8, window.innerWidth - 54);
+          const maxY = Math.max(8, window.innerHeight - 54);
+          bubble.style.right = 'auto';
+          bubble.style.bottom = 'auto';
+          bubble.style.left = Math.min(Math.max(8, savedPos.left), maxX) + 'px';
+          bubble.style.top = Math.min(Math.max(8, savedPos.top), maxY) + 'px';
+        }
+      } catch (e) {}
+
+      let isDragging = false;
+      let hasMoved = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      bubble.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        hasMoved = false;
+        const rect = bubble.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        bubble.style.right = 'auto';
+        bubble.style.bottom = 'auto';
+        bubble.style.left = origLeft + 'px';
+        bubble.style.top = origTop + 'px';
+        if (bubble.setPointerCapture) bubble.setPointerCapture(e.pointerId);
+      });
+
+      bubble.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+          hasMoved = true;
+        }
+        if (!hasMoved) return;
+
+        const maxX = window.innerWidth - bubble.offsetWidth - 8;
+        const maxY = window.innerHeight - bubble.offsetHeight - 8;
+        const nextLeft = Math.min(Math.max(8, origLeft + dx), maxX);
+        const nextTop = Math.min(Math.max(8, origTop + dy), maxY);
+        bubble.style.left = nextLeft + 'px';
+        bubble.style.top = nextTop + 'px';
+      });
+
+      const endDrag = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (bubble.releasePointerCapture) {
+          try { bubble.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (hasMoved) {
+          const rect = bubble.getBoundingClientRect();
+          localStorage.setItem(ADVISOR_POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+        } else {
+          toggleAdvisorSidePanel();
+        }
+      };
+
+      bubble.addEventListener('pointerup', endDrag);
+      bubble.addEventListener('pointercancel', endDrag);
+    }
+
+    function toggleAdvisorSidePanel() {
+      const panel = document.getElementById('advisorSidePanel');
+      const bubble = document.getElementById('floatingAdvisorBubble');
+      if (!panel) return;
+
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        if (!advisorInitializedOnce) {
+          advisorLang = settings.language === 'ur' ? 'ur' : 'en';
+          renderAdvisorChatUI(true);
+          advisorInitializedOnce = true;
+        }
+        panel.classList.remove('hidden');
+        panel.style.setProperty('display', 'flex', 'important');
+        if (bubble) bubble.classList.add('hidden');
+        if (window.lucide) lucide.createIcons();
+      } else {
+        closeAdvisorChatModal();
+      }
+    }
+
+    function openAdvisorChatModal() {
+      const panel = document.getElementById('advisorSidePanel');
+      const bubble = document.getElementById('floatingAdvisorBubble');
+      if (!advisorInitializedOnce) {
+        advisorLang = settings.language === 'ur' ? 'ur' : 'en';
+        renderAdvisorChatUI(true);
+        advisorInitializedOnce = true;
+      }
+      if (panel) {
+        panel.classList.remove('hidden');
+        panel.style.setProperty('display', 'flex', 'important');
+      }
+      if (bubble) bubble.classList.add('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAdvisorChatModal() {
+      const panel = document.getElementById('advisorSidePanel');
+      const bubble = document.getElementById('floatingAdvisorBubble');
+      if (panel) {
+        panel.classList.add('hidden');
+        panel.style.setProperty('display', 'none', 'important');
+      }
+      if (bubble) {
+        bubble.classList.remove('hidden');
+        bubble.style.removeProperty('display');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    const completeAppFaqData = [
+      {
+        keys: ['add', 'entry', 'expense', 'income', 'spent', 'received', 'plus', 'kharcha', 'aaya', 'gaya', 'darj', 'shamil'],
+        chipEn: 'Add Entry (+)',
+        chipUr: 'خرچ درج کریں',
+        qEn: 'How do I add an expense or income?',
+        qUr: 'نیا خرچ یا آمدن کیسے درج کریں؟',
+        aEn: 'Tap the center (+) button at the bottom dock (or "Add Transaction" on desktop). Choose "I Spent" or "I Received", enter the amount or tap a quick preset, pick a category, and tap "Save Record to Book".',
+        aUr: 'نیچے بار کے درمیان والے (+) بٹن پر ٹیپ کریں۔ خرچ کے لیے "رقم خرچ ہوئی" یا آمدن کے لیے "رقم وصول ہوئی" چنیں، رقم لکھیں یا کوئیک بٹن دبا کر "ریکارڈ محفوظ کریں" دبا دیں۔'
+      },
+      {
+        keys: ['offline', 'internet', 'net', 'cloud', 'sync', 'backup', 'login', 'account', 'bina', 'mahfooz'],
+        chipEn: 'Offline & Sync',
+        chipUr: 'آف لائن اور بیک اپ',
+        qEn: 'Does it work offline & how does cloud backup work?',
+        qUr: 'کیا ایپ بغیر انٹرنیٹ چلتی ہے اور بیک اپ کیسے ہوتا ہے؟',
+        aEn: 'Yes! The app works 100% offline—all records are saved instantly on your device. For cloud sync across devices, open Settings > Cloud Backup Account and sign in with Google or Email.',
+        aUr: 'جی ہاں! یہ ایپ 100% آف لائن چلتی ہے اور سارا ریکارڈ فون میں محفوظ رہتا ہے۔ کلاؤڈ بیک اپ کے لیے ترتیبات (Settings) میں Cloud Backup Account سے لاگ اِن کریں۔'
+      },
+      {
+        keys: ['book', 'books', 'khata', 'folder', 'personal', 'home', 'business', 'freelance', 'switch', 'create', 'kitab'],
+        chipEn: 'Multi-Book Khata',
+        chipUr: 'ملٹی بک کھاتہ',
+        qEn: 'How do I create or switch between multiple books?',
+        qUr: 'الگ الگ کھاتے (Books) کیسے بنائیں اور بدلیں؟',
+        aEn: 'Tap directly on the Home Balance Card (or click "Change" next to Active Book on desktop) to open the KharchaBooks Folder. Switch books or create a new custom book anytime.',
+        aUr: 'ہوم اسکرین پر بیلنس کارڈ پر ٹیپ کریں تو "خرچہ بکس فولڈر" کھل جائے گا۔ وہاں سے کھاتہ بدل سکتے ہیں یا "+ نیا کھاتہ بنائیں" سے نئی کتاب بنا سکتے ہیں۔'
+      },
+      {
+        keys: ['currency', 'convert', 'flip', 'usd', 'aed', 'sar', 'eur', 'gbp', 'rate', 'hide', 'eye', 'chupana'],
+        chipEn: 'Currency Flip & Hide',
+        chipUr: 'کرنسی کنورٹر اور پرائیویسی',
+        qEn: 'How do I convert currency or hide my balance?',
+        qUr: 'کرنسی کیسے تبدیل کریں یا بیلنس کیسے چھپائیں؟',
+        aEn: 'Tap "Convert Currency" on the Balance Card to flip it 3D for USD, AED, SAR, EUR, and GBP values. Tap the Eye icon next to your balance anytime to hide/show figures.',
+        aUr: 'بیلنس کارڈ پر "Convert Currency" دبانے سے کارڈ پلٹ کر USD، AED، SAR، EUR اور GBP میں رقم دکھا دیتا ہے۔ بیلنس چھپانے کے لیے ساتھ بنے آنکھ (Eye) آئیکن پر ٹیپ کریں۔'
+      },
+      {
+        keys: ['budget', 'cap', 'limit', 'safe', 'overbudget', 'alert', 'warning', 'advisor', 'had'],
+        chipEn: 'Budget Cap & Month Reset',
+        chipUr: 'ماہانہ بجٹ اور ری سیٹ',
+        qEn: 'How do Monthly Budget Cap and month-end reset work?',
+        qUr: 'ماہانہ بجٹ کی حد اور مہینے کے آخر میں ری سیٹ کیسے کام کرتا ہے؟',
+        aEn: 'Open Settings to set your Monthly Budget Cap and Daily Expense Reminder. At month-end, Monthly Spending & Total Expense reset to 0 for the new month while all past records stay editable in Records.',
+        aUr: 'سیٹنگز میں ماہانہ بجٹ کی حد اور روزانہ یاد دہانی سیٹ کریں۔ نیا مہینہ شروع ہوتے ہی ماہانہ خرچ 0 سے شروع ہوتا ہے جبکہ پرانا ریکارڈ Records میں محفوظ اور قابلِ ترمیم رہتا ہے۔'
+      },
+      {
+        keys: ['chart', 'donut', 'trend', 'line', 'analytics', 'graph', 'calendar', 'date', 'dot', 'graf'],
+        chipEn: 'Charts & Calendar',
+        chipUr: 'گراف اور کیلنڈر',
+        qEn: 'How do the Charts and Monthly Calendar work?',
+        qUr: 'اخراجات کا گراف اور ماہانہ کیلنڈر کیسے کام کرتا ہے؟',
+        aEn: 'Tap "Trend" on the chart card to switch between Category Donut and Daily Expense Trend line. In Calendar, dates with a blue dot show that day’s full transactions.',
+        aUr: 'گراف کارڈ پر "Trend" دبانے سے کیٹیگری چارٹ اور روزانہ خرچ کی لائن بدلتی ہے۔ کیلنڈر میں نیلے نقطے والی تاریخ پر اس دن کا مکمل حساب کھلتا ہے۔'
+      },
+      {
+        keys: ['record', 'records', 'search', 'filter', 'csv', 'excel', 'export', 'download', 'sheet', 'talash'],
+        chipEn: 'Search & CSV Export',
+        chipUr: 'تلاش اور CSV ایکسپورٹ',
+        qEn: 'How do I search, edit, or export records to Excel (CSV)?',
+        qUr: 'پرانا ریکارڈ کیسے تلاش/ایڈٹ کریں یا ایکسل (CSV) نکالیں؟',
+        aEn: 'Go to Records to search by note, category, or amount, tap the pencil icon to edit any entry, or tap "Export CSV" (PRO) to download the active book.',
+        aUr: 'ریکارڈز ٹیب میں سرچ بار سے ریکارڈ تلاش کریں، پنسل آئیکن سے کسی بھی انٹری میں ترمیم کریں، یا ایکسل شیٹ کے لیے "Export CSV" استعمال کریں۔'
+      },
+      {
+        keys: ['delete', 'wipe', 'remove', 'clear', 'demo', 'sample', 'theme', 'dark', 'light', 'urdu', 'language', 'mitana'],
+        chipEn: 'Delete, Demo & Theme',
+        chipUr: 'ریکارڈ مٹانا، ڈیمو اور تھیم',
+        qEn: 'How do I delete records, try Demo data, or switch Urdu/Dark mode?',
+        qUr: 'ریکارڈ کیسے مٹائیں، ڈیمو دیکھیں، یا اردو/ڈارک موڈ بدلیں؟',
+        aEn: 'Tap "✕" beside any entry to delete it, or use Settings > "Wipe Book Records by Date" for a full date. Use Home top buttons to switch English/Urdu or Light/Dark mode.',
+        aUr: 'کسی انٹری کے سامنے "✕" دبا کر مٹائیں، یا Settings میں "Wipe Book Records by Date" سے پوری تاریخ صاف کریں۔ ہوم کے اوپری بٹنوں سے زبان اور تھیم بدلیں۔'
+      }
+    ];
+
+    function toggleAdvisorLanguage() {
+      advisorLang = advisorLang === 'en' ? 'ur' : 'en';
+      renderAdvisorChatUI(true);
+    }
+
+    function renderAdvisorChatUI(resetWelcome = false) {
+      const isUr = advisorLang === 'ur';
+      const titleEl = document.getElementById('advisorModalTitle');
+      const subEl = document.getElementById('advisorModalSub');
+      const toggleBtn = document.getElementById('advisorLangToggleBtn');
+      const inputEl = document.getElementById('advisorChatInput');
+      const sendBtn = document.getElementById('advisorSendBtn');
+      const chipsBox = document.getElementById('advisorQuickChips');
+      const feed = document.getElementById('advisorChatMessages');
+
+      if (titleEl) titleEl.textContent = isUr ? 'ایپ گائیڈ اور مدد' : 'App Guide & Help';
+      if (subEl) subEl.textContent = isUr ? 'کھلا رہتا ہے • اردو / English' : 'Stays open • English & اردو';
+      if (toggleBtn) toggleBtn.textContent = isUr ? 'English' : 'اردو';
+      if (inputEl) {
+        inputEl.placeholder = isUr ? 'ایپ کے بارے میں سوال پوچھیں...' : 'Ask anything about the app...';
+        inputEl.dir = isUr ? 'rtl' : 'ltr';
+      }
+      if (sendBtn) sendBtn.textContent = isUr ? 'بھیجیں' : 'Send';
+
+      if (chipsBox) {
+        chipsBox.innerHTML = '';
+        completeAppFaqData.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-full bg-white dark:bg-[#11192e] border border-blue-200 dark:border-blue-400/25 text-[10px] font-bold text-blue-800 dark:text-blue-300 shrink-0 active:scale-95 transition';
+          btn.textContent = isUr ? item.chipUr : item.chipEn;
+          btn.onclick = () => askLocalAdvisor(isUr ? item.qUr : item.qEn, item);
+          chipsBox.appendChild(btn);
+        });
+      }
+
+      if (resetWelcome && feed) {
+        feed.innerHTML = '';
+        const welcome = document.createElement('div');
+        welcome.dir = isUr ? 'rtl' : 'ltr';
+        welcome.className = 'p-3 rounded-2xl rounded-tl-sm bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-400/20 text-xs text-slate-800 dark:text-slate-200 leading-relaxed';
+        welcome.innerHTML = isUr
+          ? 'السلام علیکم! یہ پینل کھلا رہتے ہوئے بھی آپ باقی ایپ استعمال کر سکتے ہیں۔ کسی سوال کے لیے اوپر بٹن دبائیں یا نیچے لکھیں۔'
+          : 'Assalam-o-Alaikum! You can keep this side panel open while using the rest of the app. Tap a topic chip or type your question below.';
+        feed.appendChild(welcome);
+      }
+    }
+
+    function handleAdvisorFormSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('advisorChatInput');
+      const text = (input ? input.value : '').trim();
+      if (!text) return;
+      input.value = '';
+      askLocalAdvisor(text, null);
+    }
+
+    function askLocalAdvisor(question, directFaqItem = null) {
+      const feed = document.getElementById('advisorChatMessages');
+      if (!feed) return;
+
+      const hasUrduScript = /[\u0600-\u06FF]/.test(question);
+      const replyInUrdu = hasUrduScript || advisorLang === 'ur';
+
+      const userBubble = document.createElement('div');
+      userBubble.dir = hasUrduScript ? 'rtl' : 'ltr';
+      userBubble.className = 'ml-auto max-w-[82%] p-3 rounded-2xl rounded-tr-sm bg-[#1e3a8a] text-white text-xs font-semibold leading-relaxed';
+      userBubble.textContent = question;
+      feed.appendChild(userBubble);
+
+      let matched = directFaqItem;
+
+      if (!matched) {
+        const qLower = question.toLowerCase();
+        let bestScore = 0;
+        completeAppFaqData.forEach((item) => {
+          let score = 0;
+          item.keys.forEach((k) => {
+            if (qLower.includes(k)) score++;
+          });
+          if (score > bestScore) {
+            bestScore = score;
+            matched = item;
+          }
+        });
+      }
+
+      const replyText = matched
+        ? (replyInUrdu ? matched.aUr : matched.aEn)
+        : (replyInUrdu
+            ? 'اس موضوع کے لیے اوپر دیے گئے بٹنوں میں سے کوئی منتخب کریں یا ان الفاظ کے ساتھ سوال لکھیں۔'
+            : 'Please tap one of the topic chips above or ask using those keywords.');
+
+      const botBubble = document.createElement('div');
+      botBubble.dir = replyInUrdu ? 'rtl' : 'ltr';
+      botBubble.className = 'mr-auto max-w-[88%] p-3 rounded-2xl rounded-tl-sm bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-slate-100 text-xs leading-relaxed';
+      botBubble.textContent = replyText;
+      feed.appendChild(botBubble);
+
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    /* PRACTICAL ADD-MODAL PRESETS & LAST ENTRY QUICK-FILL */
+    function applyQuickExpensePreset(title, amount, category, icon) {
+      setModalType('expense');
+      selectCategory(category, icon);
+      const amt = document.getElementById('modalAmountInput');
+      const ttl = document.getElementById('modalTitleInput');
+      if (amt) amt.value = amount;
+      if (ttl) ttl.value = title;
+    }
+
+    function applyLastTransactionPreset() {
+      const book = getActiveBook();
+      const last = book && book.transactions && book.transactions[0];
+      if (!last) return;
+      setModalType(last.type === 'income' ? 'income' : 'expense');
+      if (last.type !== 'income') {
+        selectCategory(last.category || 'Other', last.icon || '✏️');
+      }
+      const amt = document.getElementById('modalAmountInput');
+      const ttl = document.getElementById('modalTitleInput');
+      if (amt) amt.value = last.amount;
+      if (ttl) ttl.value = last.title;
+    }
+
+    function syncLastEntryHintButton() {
+      const btn = document.getElementById('lastEntryRepeatBtn');
+      if (!btn) return;
+      const book = getActiveBook();
+      const last = book && book.transactions && book.transactions[0];
+      if (last) {
+        btn.classList.remove('hidden');
+        btn.textContent = `↻ Last: ${last.title} (${settings.currency || 'Rs.'} ${Number(last.amount).toLocaleString()})`;
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
     const i18n = {
       en: { 
-        totalMonthlySpending: "TOTAL MONTHLY SPENDING", 
+        totalMonthlySpending: "MONTHLY SPENDING", 
         safeBudget: "Safe Budget 🌿", 
         overbudget: "Overbudget Alert!", 
         balance: "Balance", 
         daysLeft: "Days Left", 
         totalInflow: "Total Income", 
-        totalOutflow: "Total Expense", 
+        totalOutflow: "TOTAL EXPENSE", 
         spendingAnalytics: "Spending Visual Breakdown", 
         topCategories: "Top Categories Breakdown", 
         thisMonth: "This Month", 
@@ -1619,7 +2345,7 @@
         drawerFooter: "Expense Tracker • Native Multi-Book"
       },
       ur: { 
-        totalMonthlySpending: "کل ماہانہ اخراجات", 
+        totalMonthlySpending: "ماہانہ اخراجات", 
         safeBudget: "محفوظ بجٹ 🌿", 
         overbudget: "بجٹ سے زیادہ خرچ!", 
         balance: "بقایا رقم (Balance)", 
@@ -1737,7 +2463,10 @@
 
       updateNativeStatusBar();
 
-      if (tabId === 'dashboard') renderChart();
+      if (tabId === 'dashboard') {
+        renderChart();
+        syncDailyExpenseReminder();
+      }
       if (tabId === 'calendar') renderCalendar();
       if (tabId === 'transactions') renderFullLedger();
       if (tabId === 'settings') {
@@ -1745,6 +2474,7 @@
         if (bCap) bCap.value = settings.budgetCap;
         renderProfileDp();
         updateCurrencySymbols();
+        renderDailyReminderSettingsUI();
       }
 
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -1766,9 +2496,6 @@
       if (statusTxt) statusTxt.textContent = settings.language === 'ur' ? "بل اسکین کریں" : "Scan Bill / Auto-Fill Amount";
     }
 
-    // ==========================================
-    // PRO SUBSCRIPTION & GEMINI AI MODULE
-    // ==========================================
     function isProUser() {
       return localStorage.getItem(PRO_SUB_KEY) === 'true';
     }
@@ -2019,7 +2746,7 @@
     }
 
     function closeAllModals(exceptId = null) {
-      ['addModal', 'demoModal', 'authModal', 'booksDrawer', 'wipeDateModal', 'proSubModal'].forEach((id) => {
+      ['addModal', 'demoModal', 'authModal', 'booksDrawer', 'wipeDateModal', 'proSubModal', 'editTxModal'].forEach((id) => {
         if (id !== exceptId) {
           hideModalById(id);
         }
@@ -2039,6 +2766,7 @@
       clearReceiptPhoto();
       setModalType('expense');
       selectCategory('Food/Drink', '🍔');
+      syncLastEntryHintButton();
       showModalById('addModal');
       if (window.lucide) lucide.createIcons();
     }
@@ -2266,14 +2994,14 @@
     function renderBalanceDisplay() {
       const currentBook = getActiveBook();
       let totalIn = 0;
-      let totalOut = 0;
+      let totalOutAllTime = 0;
 
       currentBook.transactions.forEach(t => {
         if (t.type === 'income') totalIn += t.amount;
-        else totalOut += t.amount;
+        else totalOutAllTime += t.amount;
       });
 
-      const remainingBalance = Math.max(0, totalIn - totalOut);
+      const remainingBalance = Math.max(0, totalIn - totalOutAllTime);
       const curr = settings.currency || 'Rs.';
       
       const balanceEl = document.getElementById('dashDailySafe');
@@ -2364,12 +3092,12 @@
       }
 
       dayTxs.forEach(t => {
-        container.appendChild(createTransactionRow(t));
+        container.appendChild(createTransactionRow(t, false));
       });
       if (window.lucide) lucide.createIcons();
     }
 
-    function createTransactionRow(t) {
+    function createTransactionRow(t, allowEdit = false) {
       const isExp = t.type === 'expense';
       const row = document.createElement('div');
       row.className = "flex items-center justify-between p-3 rounded-2xl app-card transition";
@@ -2384,16 +3112,17 @@
           <div class="truncate">
             <span class="text-xs font-bold text-slate-800 dark:text-slate-100 block truncate">${t.title}</span>
             <div class="flex items-center gap-2 mt-0.5">
-              <span class="text-[10px] text-slate-400 font-mono">${t.time || t.date}</span>
+              <span class="text-[10px] text-slate-400 font-mono">${t.date || t.rawDate}</span>
               <span class="text-[9px] px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-white/5 text-slate-500 font-bold">${t.category}</span>
             </div>
           </div>
         </div>
-        <div class="flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
           <span class="text-xs font-mono font-extrabold ${isExp ? 'text-slate-900 dark:text-white' : 'text-emerald-600 dark:text-emerald-400'}">
             ${isExp ? '-' : '+'} ${settings.currency || 'Rs.'} ${t.amount.toLocaleString()}
           </span>
-          <button onclick="deleteTransaction(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs p-1">✕</button>
+          ${allowEdit ? `<button onclick="openEditTxModal(${t.id})" title="Edit" class="text-slate-400 hover:text-blue-600 text-xs p-1">✎</button>` : ''}
+          <button onclick="deleteTransaction(${t.id})" title="Delete" class="text-slate-300 hover:text-rose-500 text-xs p-1">✕</button>
         </div>
       `;
       return row;
@@ -2403,6 +3132,7 @@
       const currentBook = getActiveBook();
       currentBook.transactions = currentBook.transactions.filter(t => t.id !== id);
       persist();
+      if (currentActiveTab === 'transactions') renderFullLedger();
     }
 
     function handleLedgerSearch() {
@@ -2419,8 +3149,37 @@
       renderFullLedger();
     }
 
+    function renderMonthlyArchiveStrip(currentBook) {
+      const strip = document.getElementById('monthlyArchiveStrip');
+      if (!strip) return;
+      const monthTotals = {};
+      currentBook.transactions.forEach((t) => {
+        if (t.type === 'expense' && t.rawDate && t.rawDate.length >= 7) {
+          const ym = t.rawDate.slice(0, 7);
+          monthTotals[ym] = (monthTotals[ym] || 0) + (Number(t.amount) || 0);
+        }
+      });
+
+      const keys = Object.keys(monthTotals).sort().reverse();
+      if (keys.length === 0) {
+        strip.classList.add('hidden');
+        return;
+      }
+
+      strip.classList.remove('hidden');
+      strip.innerHTML = '';
+      const curr = settings.currency || 'Rs.';
+      keys.forEach((ym) => {
+        const chip = document.createElement('div');
+        chip.className = 'px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-200 shrink-0 font-mono';
+        chip.textContent = `${getMonthShortLabel(ym)} ${ym.slice(0, 4)}: ${curr} ${monthTotals[ym].toLocaleString()}`;
+        strip.appendChild(chip);
+      });
+    }
+
     function renderFullLedger() {
       const currentBook = getActiveBook();
+      renderMonthlyArchiveStrip(currentBook);
       const container = document.getElementById('fullLedgerFeed');
       if (!container) return;
       container.innerHTML = '';
@@ -2437,6 +3196,8 @@
         list = list.filter(t => 
           (t.title || '').toLowerCase().includes(query) ||
           (t.category || '').toLowerCase().includes(query) ||
+          (t.date || '').toLowerCase().includes(query) ||
+          (t.rawDate || '').toLowerCase().includes(query) ||
           (t.amount.toString()).includes(query)
         );
       }
@@ -2447,7 +3208,7 @@
       }
 
       list.forEach(t => {
-        container.appendChild(createTransactionRow(t));
+        container.appendChild(createTransactionRow(t, true));
       });
       if (window.lucide) lucide.createIcons();
     }
@@ -2645,21 +3406,31 @@
 
     function render() {
       const currentBook = getActiveBook();
+      checkAndHandleMonthRollover(currentBook);
+
       const bookT = document.getElementById('activeBookTitle');
       if (bookT) bookT.textContent = currentBook.name;
       const deskBookT = document.getElementById('activeBookTitleDesktop');
       if (deskBookT) deskBookT.textContent = currentBook.name;
 
+      const currentYM = getCurrentYearMonth();
+      const monthShort = getMonthShortLabel(currentYM);
+
       let totalIn = 0;
-      let totalOut = 0;
+      let totalOutAllTime = 0;
+      let currentMonthOut = 0;
       const catTotals = {};
 
       currentBook.transactions.forEach(t => {
         if (t.type === 'income') {
           totalIn += t.amount;
         } else {
-          totalOut += t.amount;
-          catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+          totalOutAllTime += t.amount;
+          const isCurrMonth = !t.rawDate || t.rawDate.startsWith(currentYM);
+          if (isCurrMonth) {
+            currentMonthOut += t.amount;
+            catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+          }
         }
       });
 
@@ -2667,17 +3438,25 @@
       const sAmt = document.getElementById('dashSpentAmount');
       const tInc = document.getElementById('dashTotalIncome');
       const tExp = document.getElementById('dashTotalExpense');
-      if (sAmt) sAmt.textContent = totalOut.toLocaleString();
+      if (sAmt) sAmt.textContent = currentMonthOut.toLocaleString();
       if (tInc) tInc.textContent = `+${curr} ${totalIn.toLocaleString()}`;
-      if (tExp) tExp.textContent = `-${curr} ${totalOut.toLocaleString()}`;
+      if (tExp) tExp.textContent = `-${curr} ${currentMonthOut.toLocaleString()}`;
+
+      // Dynamic month prefix on Monthly Spending & Total Expense labels
+      const l = i18n[settings.language] || i18n.en;
+      const lblMonthlySpend = document.getElementById('lblTotalMonthlySpending');
+      const lblTotalExp = document.getElementById('lblTotalPaisaGaya');
+      if (lblMonthlySpend) lblMonthlySpend.textContent = `${monthShort} ${l.totalMonthlySpending}`;
+      if (lblTotalExp) lblTotalExp.textContent = `${monthShort} ${l.totalOutflow}`;
 
       renderBalanceDisplay();
-      updateAIAdvisor(catTotals, totalOut);
+      updateAIAdvisor(catTotals, currentMonthOut);
+      renderMonthRolloverNotice();
+      syncDailyExpenseReminder();
 
       const now = new Date();
       const totalDaysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
       const daysRemaining = Math.max(1, totalDaysInMonth - now.getDate());
-      const l = i18n[settings.language] || i18n.en;
       
       const daysText = `${daysRemaining} ${l.daysLeft}`;
       const dDays = document.getElementById('dashDaysLeft');
@@ -2688,7 +3467,7 @@
       const badge = document.getElementById('burnBadge');
       if (badge) {
         const budgetCap = Number(settings.budgetCap) || 0;
-        if (budgetCap > 0 && totalOut > budgetCap) {
+        if (budgetCap > 0 && currentMonthOut > budgetCap) {
           badge.textContent = l.overbudget || 'Over Budget ⚠️';
           badge.className = "text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 whitespace-nowrap inline-flex items-center gap-1";
         } else {
@@ -2706,7 +3485,7 @@
           catList.innerHTML = `<div class="text-center py-4 text-xs font-semibold text-slate-400">${l.noExpensesMonth}</div>`;
         } else {
           sortedCats.forEach(([cat, val]) => {
-            const pct = totalOut > 0 ? Math.round((val / totalOut) * 100) : 0;
+            const pct = currentMonthOut > 0 ? Math.round((val / currentMonthOut) * 100) : 0;
             const bar = document.createElement('div');
             bar.className = "p-2.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/5";
             bar.innerHTML = `
@@ -2736,7 +3515,7 @@
             </div>`;
         } else {
           recentTxs.forEach(t => {
-            dashRecent.appendChild(createTransactionRow(t));
+            dashRecent.appendChild(createTransactionRow(t, false));
           });
         }
       }
@@ -2752,10 +3531,11 @@
       if (!ctx || typeof Chart === 'undefined') return;
 
       const currentBook = getActiveBook();
+      const currentYM = getCurrentYearMonth();
       const catTotals = {};
 
       currentBook.transactions.forEach(t => {
-        if (t.type === 'expense') {
+        if (t.type === 'expense' && (!t.rawDate || t.rawDate.startsWith(currentYM))) {
           catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
         }
       });
@@ -2942,7 +3722,6 @@
       }
 
       updateNativeStatusBar();
-      syncStatusBarTheme(t === 'dark');
       if (window.lucide) lucide.createIcons();
       if (typeof renderChart === 'function') renderChart();
     }
@@ -2972,13 +3751,14 @@
 
     function applyLanguage() {
       const l = i18n[settings.language] || i18n.en;
+      const monthShort = getMonthShortLabel(getCurrentYearMonth());
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-      setTxt('lblTotalMonthlySpending', l.totalMonthlySpending);
+      setTxt('lblTotalMonthlySpending', `${monthShort} ${l.totalMonthlySpending}`);
       setTxt('lblBalance', l.balance);
       setTxt('lblBalanceMobile', l.balance);
       setTxt('lblTotalPaisaAaya', l.totalInflow);
-      setTxt('lblTotalPaisaGaya', l.totalOutflow);
+      setTxt('lblTotalPaisaGaya', `${monthShort} ${l.totalOutflow}`);
       setTxt('lblSpendingAnalytics', l.spendingAnalytics);
       setTxt('lblTopCategories', l.topCategories);
       setTxt('lblThisMonth', l.thisMonth);
@@ -3312,6 +4092,7 @@
       renderAuthUI();
       updateTopBarUserName();
       updateNativeStatusBar();
+      renderDailyReminderSettingsUI();
       if (window.lucide) lucide.createIcons();
     });
 
