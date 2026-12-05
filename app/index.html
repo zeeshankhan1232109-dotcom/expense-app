@@ -151,6 +151,26 @@
       box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.07) !important;
     }
 
+    /* SMOOTH BUDGET STRIP BETWEEN AI ADVISOR & MONTHLY SPENDING */
+    .budget-glide-viewport {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      min-width: 0;
+    }
+    .budget-glide-text {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+    }
+    .budget-glide-text.gliding {
+      animation: budgetStripGlide 12s linear infinite;
+    }
+    @keyframes budgetStripGlide {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-115%); }
+    }
+
     /* 3D FLIP MECHANICS */
     .flip-card-container {
       perspective: 1200px;
@@ -310,7 +330,6 @@
       50% { background-position: 100% 50%; }
     }
 
-    /* Line 1 enters from right, clears completely past left edge before Line 2 enters from right */
     @keyframes calmLineCycle {
       0% {
         transform: translateX(380px);
@@ -323,6 +342,40 @@
       48%, 100% {
         transform: translateX(380px);
         opacity: 0;
+      }
+    }
+
+    /* SLOW CONTINUOUS MARQUEE FOR 12-MONTH ARCHIVE STRIP IN RECORDS */
+    .month-marquee-viewport {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    }
+
+    .month-marquee-track {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: max-content;
+      will-change: transform;
+      animation: slowMonthMarquee 42s linear infinite;
+    }
+
+    .month-marquee-viewport:hover .month-marquee-track,
+    .month-marquee-viewport:active .month-marquee-track,
+    .month-marquee-viewport.paused .month-marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes slowMonthMarquee {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
       }
     }
 
@@ -387,7 +440,8 @@
       #demoModal,
       #proSubModal,
       #wipeDateModal,
-      #editTxModal {
+      #editTxModal,
+      #quickBudgetModal {
         padding-top: calc(var(--sat) + 16px) !important;
         padding-bottom: calc(var(--sab) + 20px) !important;
         padding-left: calc(var(--sal) + 14px) !important;
@@ -404,7 +458,8 @@
       #demoModal > div,
       #proSubModal > div,
       #wipeDateModal > div,
-      #editTxModal > div {
+      #editTxModal > div,
+      #quickBudgetModal > div {
         width: 100% !important;
         max-width: 25rem !important;
         max-height: calc(100dvh - var(--sat) - var(--sab) - 40px) !important;
@@ -866,6 +921,21 @@
             <p id="aiAdvisorMessage" class="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed"></p>
           </div>
 
+          <!-- SMOOTH BUDGET STRIP BETWEEN AI ADVISOR & MONTHLY SPENDING CARD -->
+          <div id="homeBudgetSetupStrip" onclick="openQuickBudgetModal()" class="app-card rounded-2xl px-3.5 py-2.5 cursor-pointer active:scale-[0.99] transition space-y-1.5">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="budget-glide-viewport">
+                <span id="homeBudgetStripText" class="budget-glide-text text-xs font-extrabold text-blue-800 dark:text-blue-200">Set your monthly budget</span>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); openQuickBudgetModal();" title="Set or edit monthly budget" class="w-7 h-7 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-400/25 text-blue-800 dark:text-blue-300 flex items-center justify-center shrink-0 active:scale-90 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div id="homeBudgetStripBarTrack" class="hidden h-1.5 w-full bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+              <div id="homeBudgetStripBarFill" class="h-full w-0 bg-emerald-500 rounded-full transition-all duration-300"></div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div class="md:col-span-2 rounded-3xl app-card p-6 flex flex-col justify-between relative overflow-hidden transition-all">
               <div class="flex justify-between items-center text-xs">
@@ -1046,8 +1116,22 @@
             </div>
           </div>
 
-          <!-- Monthly Archive Summary Strip in Records -->
-          <div id="monthlyArchiveStrip" class="hidden flex gap-2 overflow-x-auto no-scrollbar py-1"></div>
+          <!-- Monthly Archive Summary Strip in Records (Slow Smooth Marquee + 12 Months + Current Highlight) -->
+          <div id="monthlyArchiveStrip" class="month-marquee-viewport no-scrollbar py-1"></div>
+
+          <!-- Month Category Breakdown View (Opens when a month pill is tapped) -->
+          <div id="monthCategoryBreakdownPanel" class="hidden app-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-white/10">
+              <div>
+                <span id="breakdownMonthBadge" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-200/80 dark:border-blue-400/25">DEC 2026</span>
+                <div id="breakdownMonthTotal" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-1">Rs. 0</div>
+              </div>
+              <button type="button" onclick="clearSelectedMonthBreakdown()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-[11px] font-extrabold text-slate-700 dark:text-slate-200 active:scale-95 transition">
+                All Months
+              </button>
+            </div>
+            <div id="breakdownCategoryRows" class="space-y-2.5"></div>
+          </div>
 
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
@@ -1145,10 +1229,13 @@
             </div>
 
             <div>
-              <label id="lblMonthlyBudgetCap" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Monthly Budget Cap</label>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center justify-between mb-1">
+                <label id="lblMonthlyBudgetCap" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Monthly Budget Cap</label>
+                <span class="text-[10px] font-extrabold text-amber-600 dark:text-amber-300">🔒 Locked (Edit on Home)</span>
+              </div>
+              <div class="flex items-center gap-2 opacity-80">
                 <span class="text-xs font-bold text-slate-400 curr-symbol">Rs.</span>
-                <input type="number" id="settingBudgetCap" class="flex-1 bg-slate-50 dark:bg-[#0d1322] border border-slate-200 dark:border-white/10 rounded-xl px-3.5 py-2 text-xs font-bold font-mono text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+                <input type="number" id="settingBudgetCap" disabled aria-disabled="true" class="flex-1 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3.5 py-2 text-xs font-bold font-mono text-slate-500 dark:text-slate-400 cursor-not-allowed">
               </div>
             </div>
 
@@ -1251,7 +1338,32 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD RECORD -->
+  <!-- MODAL: QUICK BUDGET SETUP FROM HOME STRIP -->
+  <div id="quickBudgetModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm app-card rounded-3xl p-6 relative shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">Set Monthly Budget</h3>
+        <button type="button" onclick="closeQuickBudgetModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-400 hover:text-slate-800 dark:hover:text-white">✕</button>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Monthly Budget Cap</label>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-400 curr-symbol">Rs.</span>
+          <input type="number" id="quickBudgetCapInput" placeholder="100000" class="flex-1 bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2.5 text-sm font-bold font-mono text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-2.5">
+          <button type="button" onclick="applyQuickBudgetSuggestion(100000)" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/25 text-[10.5px] font-extrabold text-blue-800 dark:text-blue-300 active:scale-95 transition">1 Lakh</button>
+          <button type="button" onclick="applyQuickBudgetSuggestion(200000)" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/25 text-[10.5px] font-extrabold text-blue-800 dark:text-blue-300 active:scale-95 transition">2 Lakh</button>
+          <button type="button" onclick="applyQuickBudgetSuggestion(250000)" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/25 text-[10.5px] font-extrabold text-blue-800 dark:text-blue-300 active:scale-95 transition">2.5 Lakh</button>
+          <button type="button" onclick="applyQuickBudgetSuggestion(500000)" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/25 text-[10.5px] font-extrabold text-blue-800 dark:text-blue-300 active:scale-95 transition">5 Lakh</button>
+        </div>
+      </div>
+      <button type="button" onclick="saveQuickBudgetFromHome()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white font-extrabold text-xs uppercase tracking-wider shadow-lg active:scale-95 transition">
+        Save Budget
+      </button>
+    </div>
+  </div>
+<!-- MODAL: ADD RECORD -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end md:items-center justify-center md:p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#0d1322] rounded-t-[32px] md:rounded-3xl p-6 border-t md:border border-slate-200/80 dark:border-white/10 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center mb-3">
@@ -1778,6 +1890,7 @@
     const MONTH_ROLLOVER_NOTICE_KEY = 'EXPENSE_TRACKER_ROLLOVER_NOTICE_V1';
     const DAILY_REMINDER_DISMISSED_KEY = 'EXPENSE_TRACKER_DAILY_REMINDER_DISMISSED_V1';
     const DAILY_NOTIFIED_DATE_KEY = 'EXPENSE_TRACKER_DAILY_NOTIFIED_DATE_V1';
+    const BUDGET_CONFIGURED_KEY = 'EXPENSE_TRACKER_BUDGET_CONFIGURED_V1';
 
     let currentUser = JSON.parse(localStorage.getItem(AUTH_KEY)) || null;
     let isDemoLoaded = !!localStorage.getItem(DEMO_BACKUP_KEY);
@@ -1786,6 +1899,7 @@
     let myChartInstance = null;
     let myLineChartInstance = null;
     let isBalanceHidden = JSON.parse(localStorage.getItem(BALANCE_PRIVACY_KEY)) || false;
+    let selectedBreakdownYM = null;
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
       activeBookId: 'book-1',
@@ -1822,6 +1936,100 @@
       if (!ymStr || ymStr.length < 7) return SHORT_MONTH_NAMES[new Date().getMonth()];
       const mIdx = parseInt(ymStr.slice(5, 7), 10) - 1;
       return SHORT_MONTH_NAMES[mIdx] || SHORT_MONTH_NAMES[new Date().getMonth()];
+    }
+
+    function openQuickBudgetModal() {
+      closeAllModals('quickBudgetModal');
+      const inp = document.getElementById('quickBudgetCapInput');
+      if (inp) inp.value = Number(settings.budgetCap) || '';
+      showModalById('quickBudgetModal');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeQuickBudgetModal() {
+      hideModalById('quickBudgetModal');
+    }
+
+    function applyQuickBudgetSuggestion(val) {
+      const inp = document.getElementById('quickBudgetCapInput');
+      if (inp) inp.value = val;
+    }
+
+    function saveQuickBudgetFromHome() {
+      const inp = document.getElementById('quickBudgetCapInput');
+      const cap = parseFloat(inp ? inp.value : 0);
+      if (!cap || cap <= 0) {
+        showToast("Please enter a valid budget amount!");
+        return;
+      }
+      settings.budgetCap = cap;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.setItem(BUDGET_CONFIGURED_KEY, 'true');
+      const setCapEl = document.getElementById('settingBudgetCap');
+      if (setCapEl) setCapEl.value = cap;
+      closeQuickBudgetModal();
+      persist();
+      showToast("Monthly budget updated!");
+    }
+
+    function syncHomeBudgetStrip(spentAmount) {
+      const txtEl = document.getElementById('homeBudgetStripText');
+      const trackEl = document.getElementById('homeBudgetStripBarTrack');
+      const fillEl = document.getElementById('homeBudgetStripBarFill');
+      if (!txtEl) return;
+
+      const curr = settings.currency || 'Rs.';
+      const cap = Number(settings.budgetCap) || 0;
+      const isSet = localStorage.getItem(BUDGET_CONFIGURED_KEY) === 'true' || cap > 0;
+
+      if (!isSet || cap <= 0) {
+        txtEl.textContent = settings.language === 'ur' ? "اپنا ماہانہ بجٹ سیٹ کریں" : "Set your monthly budget";
+        txtEl.classList.add('gliding');
+        if (trackEl) trackEl.classList.add('hidden');
+        if (fillEl) fillEl.style.width = '0%';
+        return;
+      }
+
+      // Stop gliding movement once budget is set and show full stationary status without left-edge clipping
+      txtEl.classList.remove('gliding');
+      txtEl.style.transform = 'none';
+
+      const remaining = Math.max(0, cap - spentAmount);
+      const overBy = Math.max(0, spentAmount - cap);
+      const pct = Math.min(100, Math.max(0, (spentAmount / cap) * 100));
+
+      if (overBy > 0) {
+        txtEl.textContent = `Budget: ${curr} ${cap.toLocaleString()} | Over: ${curr} ${overBy.toLocaleString()}`;
+      } else {
+        txtEl.textContent = `Budget: ${curr} ${cap.toLocaleString()} | Left: ${curr} ${remaining.toLocaleString()}`;
+      }
+
+      if (trackEl && fillEl) {
+        trackEl.classList.remove('hidden');
+        fillEl.style.width = `${pct}%`;
+        if (spentAmount >= cap) {
+          fillEl.className = 'h-full bg-rose-600 rounded-full transition-all duration-300';
+        } else if (pct >= 80) {
+          fillEl.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+        } else {
+          fillEl.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+        }
+      }
+    }
+
+    function syncMonthlyBudgetFill(spentAmount, badgeEl) {
+      const cap = Number(settings.budgetCap) || 0;
+      const l = i18n[settings.language] || i18n.en;
+      if (!badgeEl || cap <= 0) return;
+
+      const pct = (spentAmount / cap) * 100;
+      if (pct >= 100) {
+        badgeEl.textContent = l.overbudget || 'Overbudget Alert!';
+        badgeEl.className = "text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 whitespace-nowrap inline-flex items-center gap-1";
+      } else {
+        badgeEl.textContent = l.safeBudget || 'Safe Budget 🌿';
+        badgeEl.className = "text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 whitespace-nowrap inline-flex items-center gap-1";
+      }
     }
 
     function checkAndHandleMonthRollover(currentBook) {
@@ -2249,8 +2457,8 @@
         chipUr: 'ماہانہ بجٹ اور ری سیٹ',
         qEn: 'How do Monthly Budget Cap and month-end reset work?',
         qUr: 'ماہانہ بجٹ کی حد اور مہینے کے آخر میں ری سیٹ کیسے کام کرتا ہے؟',
-        aEn: 'Open Settings to set your Monthly Budget Cap and Daily Expense Reminder. At month-end, Monthly Spending & Total Expense reset to 0 for the new month while all past records stay editable in Records.',
-        aUr: 'سیٹنگز میں ماہانہ بجٹ کی حد اور روزانہ یاد دہانی سیٹ کریں۔ نیا مہینہ شروع ہوتے ہی ماہانہ خرچ 0 سے شروع ہوتا ہے جبکہ پرانا ریکارڈ Records میں محفوظ اور قابلِ ترمیم رہتا ہے۔'
+        aEn: 'Set your Monthly Budget Cap from the Home budget strip or view it in Settings. At month-end, Monthly Spending & Total Expense reset to 0 for the new month while all past records stay editable in Records.',
+        aUr: 'ہوم بجٹ پٹی سے ماہانہ بجٹ کی حد سیٹ کریں اور سیٹنگز میں دیکھیں۔ نیا مہینہ شروع ہوتے ہی ماہانہ خرچ 0 سے شروع ہوتا ہے جبکہ پرانا ریکارڈ Records میں محفوظ اور قابلِ ترمیم رہتا ہے۔'
       },
       {
         keys: ['chart', 'donut', 'trend', 'line', 'analytics', 'graph', 'calendar', 'date', 'dot', 'graf'],
@@ -2789,7 +2997,7 @@
     }
 
     function closeAllModals(exceptId = null) {
-      ['addModal', 'demoModal', 'authModal', 'booksDrawer', 'wipeDateModal', 'proSubModal', 'editTxModal'].forEach((id) => {
+      ['addModal', 'demoModal', 'authModal', 'booksDrawer', 'wipeDateModal', 'proSubModal', 'editTxModal', 'quickBudgetModal'].forEach((id) => {
         if (id !== exceptId) {
           hideModalById(id);
         }
@@ -3197,9 +3405,56 @@
       renderFullLedger();
     }
 
+    function getTwelveMonthList() {
+      const year = new Date().getFullYear();
+      const currentYM = getCurrentYearMonth();
+      const months = [];
+      for (let m = 0; m < 12; m++) {
+        const ym = `${year}-${String(m + 1).padStart(2, '0')}`;
+        months.push({
+          ym,
+          label: `${SHORT_MONTH_NAMES[m]} ${year}`,
+          isCurrent: ym === currentYM
+        });
+      }
+      return months;
+    }
+
+    function selectMonthForBreakdown(ym) {
+      selectedBreakdownYM = selectedBreakdownYM === ym ? null : ym;
+      renderFullLedger();
+    }
+
+    function clearSelectedMonthBreakdown() {
+      selectedBreakdownYM = null;
+      renderFullLedger();
+    }
+
+    function buildMonthChipElement(m, spent, curr) {
+      const isSelected = selectedBreakdownYM === m.ym;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.onclick = () => selectMonthForBreakdown(m.ym);
+
+      if (isSelected) {
+        btn.className = 'px-3.5 py-2 rounded-2xl bg-[#1e3a8a] text-white border border-[#1e3a8a] text-[10.5px] font-black shrink-0 font-mono shadow-md transition flex items-center gap-1.5';
+      } else if (m.isCurrent) {
+        btn.className = 'px-3.5 py-2 rounded-2xl bg-blue-50 dark:bg-blue-500/20 text-blue-800 dark:text-blue-200 border-2 border-blue-600 dark:border-blue-400 text-[10.5px] font-black shrink-0 font-mono transition flex items-center gap-1.5';
+      } else {
+        btn.className = 'px-3 py-2 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[10.5px] font-bold shrink-0 font-mono hover:border-blue-400 transition flex items-center gap-1.5';
+      }
+
+      btn.innerHTML = `
+        <span>${m.label}: ${curr} ${spent.toLocaleString()}</span>
+        ${m.isCurrent ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
+      `;
+      return btn;
+    }
+
     function renderMonthlyArchiveStrip(currentBook) {
       const strip = document.getElementById('monthlyArchiveStrip');
       if (!strip) return;
+
       const monthTotals = {};
       currentBook.transactions.forEach((t) => {
         if (t.type === 'expense' && t.rawDate && t.rawDate.length >= 7) {
@@ -3208,26 +3463,97 @@
         }
       });
 
-      const keys = Object.keys(monthTotals).sort().reverse();
-      if (keys.length === 0) {
-        strip.classList.add('hidden');
+      const curr = settings.currency || 'Rs.';
+      const twelveMonths = getTwelveMonthList();
+      strip.classList.remove('hidden');
+      strip.innerHTML = '';
+
+      if (selectedBreakdownYM) {
+        strip.classList.add('paused');
+      } else {
+        strip.classList.remove('paused');
+      }
+
+      const track = document.createElement('div');
+      track.className = 'month-marquee-track';
+
+      [0, 1].forEach((copyIdx) => {
+        twelveMonths.forEach((m) => {
+          const spent = monthTotals[m.ym] || 0;
+          const chip = buildMonthChipElement(m, spent, curr);
+          if (copyIdx === 1) chip.setAttribute('aria-hidden', 'true');
+          track.appendChild(chip);
+        });
+      });
+
+      strip.appendChild(track);
+    }
+
+    function renderMonthCategoryBreakdown(currentBook) {
+      const panel = document.getElementById('monthCategoryBreakdownPanel');
+      const badge = document.getElementById('breakdownMonthBadge');
+      const totalEl = document.getElementById('breakdownMonthTotal');
+      const rowsBox = document.getElementById('breakdownCategoryRows');
+      if (!panel || !rowsBox) return;
+
+      if (!selectedBreakdownYM) {
+        panel.classList.add('hidden');
         return;
       }
 
-      strip.classList.remove('hidden');
-      strip.innerHTML = '';
       const curr = settings.currency || 'Rs.';
-      keys.forEach((ym) => {
-        const chip = document.createElement('div');
-        chip.className = 'px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-200 shrink-0 font-mono';
-        chip.textContent = `${getMonthShortLabel(ym)} ${ym.slice(0, 4)}: ${curr} ${monthTotals[ym].toLocaleString()}`;
-        strip.appendChild(chip);
+      const yearPart = selectedBreakdownYM.slice(0, 4);
+      const monthLabel = `${getMonthShortLabel(selectedBreakdownYM)} ${yearPart}`;
+
+      const catMap = {};
+      const catIconMap = {};
+      let monthTotal = 0;
+
+      currentBook.transactions.forEach((t) => {
+        if (t.type === 'expense' && t.rawDate && t.rawDate.startsWith(selectedBreakdownYM)) {
+          const cat = t.category || 'Other';
+          const amt = Number(t.amount) || 0;
+          catMap[cat] = (catMap[cat] || 0) + amt;
+          if (!catIconMap[cat]) catIconMap[cat] = t.icon || '🛒';
+          monthTotal += amt;
+        }
+      });
+
+      panel.classList.remove('hidden');
+      if (badge) badge.textContent = monthLabel;
+      if (totalEl) totalEl.textContent = `${curr} ${monthTotal.toLocaleString()}`;
+      rowsBox.innerHTML = '';
+
+      const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        rowsBox.innerHTML = `<div class="text-center py-4 text-xs text-slate-400">No expenses recorded in ${monthLabel}.</div>`;
+        return;
+      }
+
+      entries.forEach(([catName, amt]) => {
+        const pct = monthTotal > 0 ? Math.min(100, Math.round((amt / monthTotal) * 100)) : 0;
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 space-y-1.5';
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="flex items-center gap-2 text-slate-800 dark:text-slate-100">
+              <span>${catIconMap[catName] || '🛒'}</span>
+              <span>${catName}</span>
+            </span>
+            <span class="font-mono font-extrabold text-slate-900 dark:text-white">${curr} ${amt.toLocaleString()} <span class="text-[10px] text-slate-400">(${pct}%)</span></span>
+          </div>
+          <div class="h-1.5 w-full bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+            <div style="width: ${pct}%;" class="h-full bg-gradient-to-r from-[#1e3a8a] to-[#3b82f6] rounded-full transition-all duration-300"></div>
+          </div>
+        `;
+        rowsBox.appendChild(row);
       });
     }
 
     function renderFullLedger() {
       const currentBook = getActiveBook();
       renderMonthlyArchiveStrip(currentBook);
+      renderMonthCategoryBreakdown(currentBook);
       const container = document.getElementById('fullLedgerFeed');
       if (!container) return;
       container.innerHTML = '';
@@ -3235,6 +3561,10 @@
       const searchEl = document.getElementById('ledgerSearchInput');
       const query = (searchEl ? searchEl.value : '').toLowerCase().trim();
       let list = currentBook.transactions;
+
+      if (selectedBreakdownYM) {
+        list = list.filter(t => t.rawDate && t.rawDate.startsWith(selectedBreakdownYM));
+      }
 
       if (currentFilterCat !== 'all') {
         list = list.filter(t => (t.category || '').toLowerCase() === currentFilterCat.toLowerCase());
@@ -3411,11 +3741,18 @@
       
       const l = settings.language === 'ur' ? 'ur' : 'en';
       const curr = settings.currency || 'Rs.';
+      let cap = parseFloat(settings.budgetCap) || 0;
       
       if (totalOut === 0) {
-        advBox.innerHTML = l === 'ur' 
+        let zeroMsg = l === 'ur' 
           ? "اس مہینے آپ نے کوئی خرچ نہیں کیا۔ بہترین شروعات! 🎉" 
           : "Aapne is mahine koi kharcha nahi kiya. Great start! 🎉";
+        if (cap > 0) {
+          zeroMsg += l === 'ur'
+            ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold block mt-1">0% بجٹ استعمال ہوا ہے۔ ${curr} ${cap.toLocaleString()} مکمل محفوظ ہے۔</span>`
+            : `<span class="text-emerald-600 dark:text-emerald-400 font-bold block mt-1">0% of ${curr} ${cap.toLocaleString()} budget used. ${curr} ${cap.toLocaleString()} remaining. Within safe budget.</span>`;
+        }
+        advBox.innerHTML = zeroMsg;
         return;
       }
 
@@ -3425,27 +3762,27 @@
         if (catTotals[c] > max) { max = catTotals[c]; topCat = c; }
       }
       
-      let pct = Math.round((max / totalOut) * 100);
-      let cap = parseFloat(settings.budgetCap) || 0;
-      
       let msgText = l === 'ur' 
-        ? `آپ کا سب سے زیادہ خرچ <b>${topCat}</b> (${curr} ${max.toLocaleString()}) پر ہوا ہے، جو کل خرچ کا <b>${pct}%</b> ہے۔ `
-        : `Aapka sabse zyada kharcha <b>${topCat}</b> (${curr} ${max.toLocaleString()}) par hua hai, jo total ka <b>${pct}%</b> hai. `;
+        ? `سب سے زیادہ خرچ <b>${topCat}</b> (${curr} ${max.toLocaleString()}) پر ہوا ہے۔`
+        : `Top spending is in <b>${topCat}</b> (${curr} ${max.toLocaleString()}).`;
 
       if (cap > 0) {
         let budgetPct = Math.round((totalOut / cap) * 100);
+        let remaining = Math.max(0, cap - totalOut);
+        let overBy = Math.max(0, totalOut - cap);
+
         if (budgetPct >= 100) {
           msgText += l === 'ur' 
-            ? `<span class="text-rose-500 font-bold block mt-1">⚠️ الرٹ: آپ بجٹ کی حد پار کر چکے ہیں!</span>` 
-            : `<span class="text-rose-500 font-bold block mt-1">⚠️ Alert: Aap budget limit cross kar chuke hain!</span>`;
+            ? `<span class="text-rose-600 dark:text-rose-400 font-bold block mt-1">${budgetPct}% بجٹ استعمال ہو چکا ہے (${curr} ${cap.toLocaleString()} میں سے)۔ ${curr} ${overBy.toLocaleString()} زیادہ خرچ ہو چکا ہے۔</span>` 
+            : `<span class="text-rose-600 dark:text-rose-400 font-bold block mt-1">${budgetPct}% of ${curr} ${cap.toLocaleString()} budget used. Over budget by ${curr} ${overBy.toLocaleString()}.</span>`;
         } else if (budgetPct >= 80) {
           msgText += l === 'ur' 
-            ? `<span class="text-amber-500 font-bold block mt-1">⚡ وارننگ: آپ کا ${budgetPct}% بجٹ استعمال ہو چکا ہے، احتیاط کریں!</span>` 
-            : `<span class="text-amber-500 font-bold block mt-1">⚡ Warning: Aapka ${budgetPct}% budget lag chuka hai, hath rok lein!</span>`;
+            ? `<span class="text-amber-600 dark:text-amber-400 font-bold block mt-1">${budgetPct}% بجٹ استعمال ہو چکا ہے (${curr} ${cap.toLocaleString()} میں سے)۔ صرف ${curr} ${remaining.toLocaleString()} باقی ہے۔</span>` 
+            : `<span class="text-amber-600 dark:text-amber-400 font-bold block mt-1">${budgetPct}% of ${curr} ${cap.toLocaleString()} budget used. ${curr} ${remaining.toLocaleString()} remaining. Approaching budget limit.</span>`;
         } else {
           msgText += l === 'ur' 
-            ? `<span class="text-emerald-500 font-bold block mt-1">🌿 زبردست: آپ بالکل بجٹ کے اندر جا رہے ہیں!</span>` 
-            : `<span class="text-emerald-500 font-bold block mt-1">🌿 Great going: Aap bilkul safe budget ke andar hain!</span>`;
+            ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold block mt-1">${budgetPct}% بجٹ استعمال ہوا ہے (${curr} ${cap.toLocaleString()} میں سے)۔ ${curr} ${remaining.toLocaleString()} باقی ہے اور محفوظ بجٹ کے اندر ہے۔</span>` 
+            : `<span class="text-emerald-600 dark:text-emerald-400 font-bold block mt-1">${budgetPct}% of ${curr} ${cap.toLocaleString()} budget used. ${curr} ${remaining.toLocaleString()} remaining. Within safe budget.</span>`;
         }
       }
       
@@ -3490,7 +3827,6 @@
       if (tInc) tInc.textContent = `+${curr} ${totalIn.toLocaleString()}`;
       if (tExp) tExp.textContent = `-${curr} ${currentMonthOut.toLocaleString()}`;
 
-      // Dynamic month prefix on Monthly Spending & Total Expense labels
       const l = i18n[settings.language] || i18n.en;
       const lblMonthlySpend = document.getElementById('lblTotalMonthlySpending');
       const lblTotalExp = document.getElementById('lblTotalPaisaGaya');
@@ -3499,6 +3835,7 @@
 
       renderBalanceDisplay();
       updateAIAdvisor(catTotals, currentMonthOut);
+      syncHomeBudgetStrip(currentMonthOut);
       renderMonthRolloverNotice();
       syncDailyExpenseReminder();
 
@@ -3515,14 +3852,15 @@
       const badge = document.getElementById('burnBadge');
       if (badge) {
         const budgetCap = Number(settings.budgetCap) || 0;
-        if (budgetCap > 0 && currentMonthOut > budgetCap) {
-          badge.textContent = l.overbudget || 'Over Budget ⚠️';
-          badge.className = "text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 whitespace-nowrap inline-flex items-center gap-1";
+        if (budgetCap > 0 && currentMonthOut >= budgetCap) {
+          badge.textContent = l.overbudget || 'Overbudget Alert!';
+          badge.className = "text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 whitespace-nowrap inline-flex items-center gap-1";
         } else {
           badge.textContent = l.safeBudget || 'Safe Budget 🌿';
           badge.className = "text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 whitespace-nowrap inline-flex items-center gap-1";
         }
       }
+      syncMonthlyBudgetFill(currentMonthOut, badge);
 
       const catList = document.getElementById('categoryBreakdownList');
       if (catList) {
@@ -3736,9 +4074,6 @@
     }
 
     function saveAppSettings() {
-      const capEl = document.getElementById('settingBudgetCap');
-      const cap = parseFloat(capEl ? capEl.value : 0);
-      if (cap && cap > 0) settings.budgetCap = cap;
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
       showToast("Settings successfully saved!");
       persist();
