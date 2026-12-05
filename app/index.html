@@ -200,6 +200,132 @@
       box-shadow: 15px 0 40px rgba(0, 0, 0, 0.78);
     }
 
+    /* CALM LIVE MARQUEE PILL (EXACT 48PX HEIGHT REPLACING VOICE BUTTON) */
+    .calm-marquee-pill {
+      position: relative;
+      height: 48px;
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      border: 2px solid rgba(59, 130, 246, 0.7);
+      background: linear-gradient(120deg, #eff6ff 0%, #dbeafe 50%, #eff6ff 100%);
+      background-size: 200% 100%;
+      color: #1e40af;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transition: background 0.55s ease, border-color 0.55s ease, color 0.55s ease;
+      animation: calmPillAmbient 7s ease-in-out infinite;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .dark .calm-marquee-pill {
+      border-color: rgba(59, 130, 246, 0.65);
+      background: linear-gradient(120deg, #11192e 0%, #172554 50%, #11192e 100%);
+      background-size: 200% 100%;
+      color: #bfdbfe;
+    }
+
+    .calm-marquee-pill.income-mode {
+      border-color: rgba(16, 185, 129, 0.75);
+      background: linear-gradient(120deg, #ecfdf5 0%, #d1fae5 50%, #ecfdf5 100%);
+      background-size: 200% 100%;
+      color: #065f46;
+    }
+
+    .dark .calm-marquee-pill.income-mode {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: linear-gradient(120deg, #06281e 0%, #064e3b 50%, #06281e 100%);
+      background-size: 200% 100%;
+      color: #a7f3d0;
+    }
+
+    .calm-marquee-pill::before,
+    .calm-marquee-pill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      z-index: 2;
+      pointer-events: none;
+      transition: background 0.55s ease;
+    }
+
+    .calm-marquee-pill::before {
+      left: 0;
+      background: linear-gradient(to right, #eff6ff 25%, transparent);
+    }
+
+    .calm-marquee-pill::after {
+      right: 0;
+      background: linear-gradient(to left, #eff6ff 25%, transparent);
+    }
+
+    .dark .calm-marquee-pill::before {
+      background: linear-gradient(to right, #11192e 25%, transparent);
+    }
+
+    .dark .calm-marquee-pill::after {
+      background: linear-gradient(to left, #11192e 25%, transparent);
+    }
+
+    .calm-marquee-pill.income-mode::before {
+      background: linear-gradient(to right, #ecfdf5 25%, transparent);
+    }
+
+    .calm-marquee-pill.income-mode::after {
+      background: linear-gradient(to left, #ecfdf5 25%, transparent);
+    }
+
+    .dark .calm-marquee-pill.income-mode::before {
+      background: linear-gradient(to right, #06281e 25%, transparent);
+    }
+
+    .dark .calm-marquee-pill.income-mode::after {
+      background: linear-gradient(to left, #06281e 25%, transparent);
+    }
+
+    .calm-marquee-line {
+      position: absolute;
+      left: 0;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      will-change: transform;
+      transform: translateX(380px);
+    }
+
+    .calm-marquee-line.running {
+      animation: calmLineCycle 18s linear infinite;
+    }
+
+    .calm-marquee-line.line-two.running {
+      animation-delay: -9s;
+    }
+
+    @keyframes calmPillAmbient {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Line 1 enters from right, clears completely past left edge before Line 2 enters from right */
+    @keyframes calmLineCycle {
+      0% {
+        transform: translateX(380px);
+        opacity: 1;
+      }
+      47% {
+        transform: translateX(-105%);
+        opacity: 1;
+      }
+      48%, 100% {
+        transform: translateX(380px);
+        opacity: 0;
+      }
+    }
+
     /* DRAGGABLE FLOATING FINANCIAL ADVISOR BUBBLE */
     #floatingAdvisorBubble {
       position: fixed;
@@ -1124,7 +1250,8 @@
       </form>
     </div>
   </div>
-<!-- MODAL: ADD RECORD -->
+
+  <!-- MODAL: ADD RECORD -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end md:items-center justify-center md:p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#0d1322] rounded-t-[32px] md:rounded-3xl p-6 border-t md:border border-slate-200/80 dark:border-white/10 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center mb-3">
@@ -1132,12 +1259,9 @@
         <button onclick="closeAddModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-500 dark:text-slate-300 hover:text-slate-800">✕</button>
       </div>
 
-      <!-- Quick Presets + Last Entry Repeat Hint -->
-      <div class="mb-3 flex flex-wrap items-center gap-1.5">
-        <button type="button" onclick="applyQuickExpensePreset('Chai', 120, 'Food/Drink', '🍔')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:border-blue-500 transition">☕ Chai 120</button>
-        <button type="button" onclick="applyQuickExpensePreset('Lunch', 650, 'Food/Drink', '🍔')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:border-blue-500 transition">🍱 Lunch 650</button>
-        <button type="button" onclick="applyQuickExpensePreset('Fuel', 1500, 'Fuel', '⛽')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:border-blue-500 transition">⛽ Fuel 1500</button>
-        <button type="button" id="lastEntryRepeatBtn" onclick="applyLastTransactionPreset()" class="hidden px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/30 text-[10px] font-extrabold text-blue-800 dark:text-blue-300 transition"></button>
+      <!-- Last Entry Repeat Hint (Only shows when user has a previous entry) -->
+      <div id="recentRepeatRow" class="hidden mb-3 flex flex-wrap items-center gap-1.5">
+        <button type="button" id="lastEntryRepeatBtn" onclick="applyLastTransactionPreset()" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/30 text-[10px] font-extrabold text-blue-800 dark:text-blue-300 transition"></button>
       </div>
 
       <div class="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-black/40 p-1.5 rounded-2xl mb-4 border border-slate-200/50 dark:border-white/5">
@@ -1145,20 +1269,12 @@
         <button id="modalTabIncome" onclick="setModalType('income')" class="py-2.5 rounded-xl text-xs font-extrabold transition text-slate-500 dark:text-slate-400">I Received</button>
       </div>
 
-      <!-- Voice Button -->
+      <!-- Calm Live Marquee Pill (Replaces Add with Voice) -->
       <div class="mb-4">
-        <button 
-          type="button" 
-          id="btnVoiceAdd"
-          onclick="startVoiceExpense()" 
-          class="w-full flex items-center justify-between px-4 py-3 rounded-full bg-blue-50 hover:bg-blue-100/80 dark:bg-[#11192e] dark:hover:bg-[#172554] border-2 border-blue-500/70 text-blue-800 dark:text-blue-200 transition-all duration-200 shadow-sm active:scale-[0.98]">
-          <div class="flex items-center gap-2.5">
-            <span class="text-base text-blue-700 dark:text-blue-300">🎙️</span>
-            <span id="voiceBtnText" class="text-xs font-bold tracking-wide">Add with Voice</span>
-            <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded-md bg-amber-400/20 text-amber-600 dark:text-amber-300 border border-amber-400/30">PRO</span>
-          </div>
-          <span class="text-[10px] font-medium opacity-80 bg-blue-200/60 dark:bg-blue-900/60 text-blue-900 dark:text-blue-200 px-2 py-0.5 rounded-full">Tap & Speak</span>
-        </button>
+        <div id="calmMarqueePill" class="calm-marquee-pill w-full" aria-live="off">
+          <span id="calmLineOne" class="calm-marquee-line">Smooth &amp; steady keep your budget stress free.</span>
+          <span id="calmLineTwo" class="calm-marquee-line line-two">Track every rupee gently and stay in control.</span>
+        </div>
       </div>
 
       <div class="bg-slate-50 dark:bg-black/30 rounded-2xl p-4 border border-slate-200/70 dark:border-white/5 mb-4 text-center">
@@ -1411,7 +1527,7 @@
         </div>
         <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-bold">
           <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
-          <span>Unlimited AI Voice & Bill Scanning</span>
+          <span>Unlimited AI Bill Scanning</span>
         </div>
       </div>
 
@@ -2097,8 +2213,8 @@
         chipUr: 'خرچ درج کریں',
         qEn: 'How do I add an expense or income?',
         qUr: 'نیا خرچ یا آمدن کیسے درج کریں؟',
-        aEn: 'Tap the center (+) button at the bottom dock (or "Add Transaction" on desktop). Choose "I Spent" or "I Received", enter the amount or tap a quick preset, pick a category, and tap "Save Record to Book".',
-        aUr: 'نیچے بار کے درمیان والے (+) بٹن پر ٹیپ کریں۔ خرچ کے لیے "رقم خرچ ہوئی" یا آمدن کے لیے "رقم وصول ہوئی" چنیں، رقم لکھیں یا کوئیک بٹن دبا کر "ریکارڈ محفوظ کریں" دبا دیں۔'
+        aEn: 'Tap the center (+) button at the bottom dock (or "Add Transaction" on desktop). Choose "I Spent" or "I Received", enter the amount, pick a category, and tap "Save Record to Book".',
+        aUr: 'نیچے بار کے درمیان والے (+) بٹن پر ٹیپ کریں۔ خرچ کے لیے "رقم خرچ ہوئی" یا آمدن کے لیے "رقم وصول ہوئی" چنیں، رقم لکھ کر "ریکارڈ محفوظ کریں" دبا دیں۔'
       },
       {
         keys: ['offline', 'internet', 'net', 'cloud', 'sync', 'backup', 'login', 'account', 'bina', 'mahfooz'],
@@ -2267,16 +2383,7 @@
       feed.scrollTop = feed.scrollHeight;
     }
 
-    /* PRACTICAL ADD-MODAL PRESETS & LAST ENTRY QUICK-FILL */
-    function applyQuickExpensePreset(title, amount, category, icon) {
-      setModalType('expense');
-      selectCategory(category, icon);
-      const amt = document.getElementById('modalAmountInput');
-      const ttl = document.getElementById('modalTitleInput');
-      if (amt) amt.value = amount;
-      if (ttl) ttl.value = title;
-    }
-
+    /* LAST ENTRY QUICK-FILL */
     function applyLastTransactionPreset() {
       const book = getActiveBook();
       const last = book && book.transactions && book.transactions[0];
@@ -2292,16 +2399,38 @@
     }
 
     function syncLastEntryHintButton() {
+      const row = document.getElementById('recentRepeatRow');
       const btn = document.getElementById('lastEntryRepeatBtn');
-      if (!btn) return;
+      if (!btn || !row) return;
       const book = getActiveBook();
       const last = book && book.transactions && book.transactions[0];
       if (last) {
-        btn.classList.remove('hidden');
+        row.classList.remove('hidden');
         btn.textContent = `↻ Last: ${last.title} (${settings.currency || 'Rs.'} ${Number(last.amount).toLocaleString()})`;
       } else {
-        btn.classList.add('hidden');
+        row.classList.add('hidden');
       }
+    }
+
+    /* CALM LIVE MARQUEE CONTROLLER */
+    function startCalmMarqueeAnimation() {
+      const lineOne = document.getElementById('calmLineOne');
+      const lineTwo = document.getElementById('calmLineTwo');
+      [lineOne, lineTwo].forEach((el) => {
+        if (!el) return;
+        el.classList.remove('running');
+        void el.offsetWidth;
+        el.classList.add('running');
+      });
+    }
+
+    function stopCalmMarqueeAnimation() {
+      const lineOne = document.getElementById('calmLineOne');
+      const lineTwo = document.getElementById('calmLineTwo');
+      [lineOne, lineTwo].forEach((el) => {
+        if (!el) return;
+        el.classList.remove('running');
+      });
     }
 
     const i18n = {
@@ -2643,92 +2772,6 @@
       reader.readAsDataURL(file);
     }
 
-    function startVoiceExpense() {
-      if (!isProUser()) {
-        openProSubModal();
-        showToast("Voice AI requires PRO Subscription 👑");
-        return;
-      }
-      const voiceBtn = document.getElementById('voiceBtnText');
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-      if (!SpeechRecognition) {
-        showToast("Voice API is not supported in this browser.");
-        return;
-      }
-
-      if (voiceBtn) voiceBtn.textContent = "Listening...";
-      const recognition = new SpeechRecognition();
-      recognition.lang = settings.language === 'ur' ? 'ur-PK' : 'en-US';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      showToast("Listening...");
-
-      recognition.onresult = async (event) => {
-        const spokenText = event.results[0][0].transcript;
-        if (voiceBtn) voiceBtn.textContent = "Processing...";
-
-        if (isAILimitExceeded()) {
-          showToast("⚠️ Subscription Required");
-          speakAI("Subscription required");
-          openProSubModal();
-          if (voiceBtn) voiceBtn.textContent = "Add with Voice";
-          return;
-        }
-
-        const prompt = `Extract expense/income details from this sentence: "${spokenText}".
-        Return ONLY pure JSON matching this exact schema:
-        {"amount": number, "category": "CategoryName", "note": "Specific detail", "type": "expense"}
-        Categories allowed: Food/Drink, Groceries, Fuel, Transport, Bills, Shopping, Health, Other.
-        If it's 'income' or 'received', set type to 'income'.
-        Do NOT wrap in markdown or backticks. Valid JSON only.`;
-
-        try {
-          const rawText = await callGeminiBackend(prompt);
-          const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
-
-          consumeAILimit();
-
-          const currentBook = getActiveBook();
-          const now = new Date();
-          const newTx = {
-            id: Date.now(),
-            title: parsed.note || parsed.category,
-            amount: Number(parsed.amount) || 0,
-            type: parsed.type || 'expense',
-            category: parsed.category || 'Other',
-            icon: parsed.type === 'income' ? '💰' : '✨',
-            receipt: null,
-            date: now.toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' }),
-            rawDate: now.toISOString().split('T')[0],
-            time: now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })
-          };
-
-          currentBook.transactions.unshift(newTx);
-          persist();
-          closeAddModal();
-
-          const confirmMsg = `${newTx.amount} added`;
-          showToast(confirmMsg);
-          speakAI(confirmMsg);
-
-        } catch (err) {
-          console.error("Gemini Error:", err);
-          showToast("Error: " + err.message);
-        } finally {
-          if (voiceBtn) voiceBtn.textContent = "Add with Voice";
-        }
-      };
-
-      recognition.onerror = (event) => {
-        if (voiceBtn) voiceBtn.textContent = "Add with Voice";
-        showToast("Mic error: " + event.error);
-      };
-
-      recognition.start();
-    }
-
     function hideModalById(id) {
       const el = document.getElementById(id);
       if (el) {
@@ -2768,10 +2811,12 @@
       selectCategory('Food/Drink', '🍔');
       syncLastEntryHintButton();
       showModalById('addModal');
+      startCalmMarqueeAnimation();
       if (window.lucide) lucide.createIcons();
     }
 
     function closeAddModal() {
+      stopCalmMarqueeAnimation();
       hideModalById('addModal');
     }
 
@@ -2826,6 +2871,7 @@
       const incBtn = document.getElementById('modalTabIncome');
       const catBox = document.getElementById('categoryPickerContainer');
       const customBox = document.getElementById('customOtherBox');
+      const calmPill = document.getElementById('calmMarqueePill');
 
       if (type === 'expense') {
         if (expBtn) {
@@ -2837,6 +2883,7 @@
           incBtn.textContent = settings.language === 'ur' ? "رقم وصول ہوئی" : "I Received";
         }
         if (catBox) catBox.classList.remove('hidden');
+        if (calmPill) calmPill.classList.remove('income-mode');
       } else {
         if (incBtn) {
           incBtn.className = "py-2.5 rounded-xl text-xs font-extrabold transition bg-emerald-600 text-white shadow-sm";
@@ -2848,6 +2895,7 @@
         }
         if (catBox) catBox.classList.add('hidden');
         if (customBox) customBox.classList.add('hidden');
+        if (calmPill) calmPill.classList.add('income-mode');
       }
     }
 
