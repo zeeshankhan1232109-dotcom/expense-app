@@ -157,14 +157,25 @@
       overflow: hidden;
       flex: 1;
       min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    }
+    .budget-glide-viewport.is-settled {
+      justify-content: center;
+      mask-image: none;
+      -webkit-mask-image: none;
     }
     .budget-glide-text {
       display: inline-block;
       white-space: nowrap;
       will-change: transform;
+      text-align: center;
     }
     .budget-glide-text.gliding {
-      animation: budgetStripGlide 12s linear infinite;
+      animation: budgetStripGlide 15s linear infinite;
     }
     @keyframes budgetStripGlide {
       0% { transform: translateX(100%); }
@@ -925,7 +936,7 @@
           <div id="homeBudgetSetupStrip" onclick="openQuickBudgetModal()" class="app-card rounded-2xl px-3.5 py-2.5 cursor-pointer active:scale-[0.99] transition space-y-1.5">
             <div class="flex items-center justify-between gap-2.5">
               <div class="budget-glide-viewport">
-                <span id="homeBudgetStripText" class="budget-glide-text text-xs font-extrabold text-blue-800 dark:text-blue-200">Set your monthly budget</span>
+                <span id="homeBudgetStripText" class="budget-glide-text text-xs font-extrabold text-blue-800 dark:text-blue-200">Please set your monthly budget here</span>
               </div>
               <button type="button" onclick="event.stopPropagation(); openQuickBudgetModal();" title="Set or edit monthly budget" class="w-7 h-7 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-400/25 text-blue-800 dark:text-blue-300 flex items-center justify-center shrink-0 active:scale-90 transition">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -1358,9 +1369,14 @@
           <button type="button" onclick="applyQuickBudgetSuggestion(500000)" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/25 text-[10.5px] font-extrabold text-blue-800 dark:text-blue-300 active:scale-95 transition">5 Lakh</button>
         </div>
       </div>
-      <button type="button" onclick="saveQuickBudgetFromHome()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white font-extrabold text-xs uppercase tracking-wider shadow-lg active:scale-95 transition">
-        Save Budget
-      </button>
+      <div class="flex gap-2">
+        <button type="button" onclick="saveQuickBudgetFromHome()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white font-extrabold text-xs uppercase tracking-wider shadow-lg active:scale-95 transition">
+          Save Budget
+        </button>
+        <button type="button" onclick="clearQuickBudgetFromHome()" class="px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 font-extrabold text-xs uppercase tracking-wider active:scale-95 transition">
+          Clear
+        </button>
+      </div>
     </div>
   </div>
 <!-- MODAL: ADD RECORD -->
@@ -1911,7 +1927,7 @@
     };
 
     let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {
-      budgetCap: 100000,
+      budgetCap: 0,
       currency: 'Rs.',
       theme: 'dark',
       language: 'en',
@@ -1955,6 +1971,17 @@
       if (inp) inp.value = val;
     }
 
+    function clearQuickBudgetFromHome() {
+      settings.budgetCap = 0;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.removeItem(BUDGET_CONFIGURED_KEY);
+      const setCapEl = document.getElementById('settingBudgetCap');
+      if (setCapEl) setCapEl.value = 0;
+      closeQuickBudgetModal();
+      persist();
+      showToast("Monthly budget cleared!");
+    }
+
     function saveQuickBudgetFromHome() {
       const inp = document.getElementById('quickBudgetCapInput');
       const cap = parseFloat(inp ? inp.value : 0);
@@ -1973,6 +2000,7 @@
     }
 
     function syncHomeBudgetStrip(spentAmount) {
+      const viewportEl = document.querySelector('#homeBudgetSetupStrip .budget-glide-viewport');
       const txtEl = document.getElementById('homeBudgetStripText');
       const trackEl = document.getElementById('homeBudgetStripBarTrack');
       const fillEl = document.getElementById('homeBudgetStripBarFill');
@@ -1980,17 +2008,19 @@
 
       const curr = settings.currency || 'Rs.';
       const cap = Number(settings.budgetCap) || 0;
-      const isSet = localStorage.getItem(BUDGET_CONFIGURED_KEY) === 'true' || cap > 0;
+      const isConfigured = localStorage.getItem(BUDGET_CONFIGURED_KEY) === 'true' && cap > 0;
 
-      if (!isSet || cap <= 0) {
-        txtEl.textContent = settings.language === 'ur' ? "اپنا ماہانہ بجٹ سیٹ کریں" : "Set your monthly budget";
+      if (!isConfigured) {
+        if (viewportEl) viewportEl.classList.remove('is-settled');
+        txtEl.textContent = settings.language === 'ur' ? "براہ کرم اپنا ماہانہ بجٹ یہاں سیٹ کریں" : "Please set your monthly budget here";
+        txtEl.style.transform = '';
         txtEl.classList.add('gliding');
         if (trackEl) trackEl.classList.add('hidden');
         if (fillEl) fillEl.style.width = '0%';
         return;
       }
 
-      // Stop gliding movement once budget is set and show full stationary status without left-edge clipping
+      if (viewportEl) viewportEl.classList.add('is-settled');
       txtEl.classList.remove('gliding');
       txtEl.style.transform = 'none';
 
@@ -3441,7 +3471,7 @@
       } else if (m.isCurrent) {
         btn.className = 'px-3.5 py-2 rounded-2xl bg-blue-50 dark:bg-blue-500/20 text-blue-800 dark:text-blue-200 border-2 border-blue-600 dark:border-blue-400 text-[10.5px] font-black shrink-0 font-mono transition flex items-center gap-1.5';
       } else {
-        btn.className = 'px-3 py-2 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[10.5px] font-bold shrink-0 font-mono hover:border-blue-400 transition flex items-center gap-1.5';
+        btn.className = 'px-3.5 py-2 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 text-[10.5px] font-bold shrink-0 font-mono hover:border-blue-400 transition flex items-center gap-1.5';
       }
 
       btn.innerHTML = `
