@@ -4698,12 +4698,12 @@
       if (window.lucide) lucide.createIcons();
     });
 
-    async function shareApp() {
+  async function shareApp() {
       if (navigator.share) {
         try {
           await navigator.share({
             title: 'Expense Tracker',
-            text: 'Expense Tracker created by zee',
+            text: 'Download Expense Tracker to easily track your daily expenses and manage your budget!',
             url: window.location.href
           });
         } catch (err) {
