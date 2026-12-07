@@ -46,7 +46,6 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     :root {
@@ -79,7 +78,6 @@
       padding-right: env(safe-area-inset-right, 0px);
     }
 
-    /* Native Status Bar Top Notch Fill for iOS & Android */
     #nativeStatusBarFill {
       position: fixed;
       top: 0;
@@ -91,7 +89,6 @@
       transition: background-color 0.25s ease;
     }
 
-    /* Safe Area Header Offset for Non-Home Tabs on Mobile */
     .mobile-subpage-safe-top {
       padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
     }
@@ -107,7 +104,6 @@
       letter-spacing: -0.02em;
     }
 
-    /* SAPPHIRE PLATINUM TOP CURVED HEADER */
     .mcb-curved-banner {
       background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 48%, #090d16 100%) !important;
       border-bottom: 1px solid rgba(96, 165, 250, 0.25);
@@ -115,7 +111,6 @@
       padding-top: calc(0.85rem + env(safe-area-inset-top, 0px)) !important;
     }
 
-    /* SAPPHIRE GLASS CARD */
     .mcb-glass-card {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
       background-color: rgba(15, 23, 42, 0.45) !important;
@@ -151,7 +146,6 @@
       box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.07) !important;
     }
 
-    /* SMOOTH BUDGET STRIP BETWEEN AI ADVISOR & MONTHLY SPENDING */
     .budget-glide-viewport {
       position: relative;
       overflow: hidden;
@@ -182,7 +176,6 @@
       100% { transform: translateX(-115%); }
     }
 
-    /* 3D FLIP MECHANICS */
     .flip-card-container {
       perspective: 1200px;
       -webkit-perspective: 1200px;
@@ -217,7 +210,6 @@
       -webkit-transform: rotateY(180deg) translate3d(0, 0, 1px) !important;
     }
 
-    /* BOOKS DRAWER */
     .mcb-drawer-gradient {
       background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 55%, #e2e8f0 100%) !important;
       border-right: 1px solid rgba(30, 58, 138, 0.16) !important;
@@ -231,7 +223,6 @@
       box-shadow: 15px 0 40px rgba(0, 0, 0, 0.78);
     }
 
-    /* CALM LIVE MARQUEE PILL (EXACT 48PX HEIGHT REPLACING VOICE BUTTON) */
     .calm-marquee-pill {
       position: relative;
       height: 48px;
@@ -356,7 +347,6 @@
       }
     }
 
-    /* SLOW CONTINUOUS MARQUEE FOR 12-MONTH ARCHIVE STRIP IN RECORDS */
     .month-marquee-viewport {
       position: relative;
       width: 100%;
@@ -390,7 +380,6 @@
       }
     }
 
-    /* DRAGGABLE FLOATING FINANCIAL ADVISOR BUBBLE */
     #floatingAdvisorBubble {
       position: fixed;
       width: 46px;
@@ -408,7 +397,6 @@
       transform: scale(0.94);
     }
 
-    /* NON-BLOCKING SIDE CHAT PANEL (STAYS OPEN WHILE USING APP) */
     #advisorSidePanel {
       position: fixed;
       top: calc(env(safe-area-inset-top, 0px) + 12px);
@@ -452,7 +440,8 @@
       #proSubModal,
       #wipeDateModal,
       #editTxModal,
-      #quickBudgetModal {
+      #quickBudgetModal,
+      #appConfirmModal {
         padding-top: calc(var(--sat) + 16px) !important;
         padding-bottom: calc(var(--sab) + 20px) !important;
         padding-left: calc(var(--sal) + 14px) !important;
@@ -470,7 +459,8 @@
       #proSubModal > div,
       #wipeDateModal > div,
       #editTxModal > div,
-      #quickBudgetModal > div {
+      #quickBudgetModal > div,
+      #appConfirmModal > div {
         width: 100% !important;
         max-width: 25rem !important;
         max-height: calc(100dvh - var(--sat) - var(--sab) - 40px) !important;
@@ -545,7 +535,6 @@
         </div>
 
         <div class="rounded-[36px] overflow-hidden bg-[#F4F7FB] dark:bg-[#070B14] text-slate-800 dark:text-white border border-white/10 shadow-inner flex flex-col">
-          <!-- Curved Banner + 3D Flip Balance Card -->
           <div class="mcb-curved-banner rounded-b-[28px] p-4 text-left">
             <div class="flex items-center justify-between mb-2.5 text-[10px]">
               <span class="px-2 py-0.5 rounded-lg bg-white/15 font-bold text-white">English</span>
@@ -577,7 +566,7 @@
 
                 <div onclick="document.getElementById('landingShowcaseFlipCard').classList.toggle('flipped')" class="flip-card-back mcb-glass-card rounded-2xl p-3 text-left cursor-pointer flex flex-col justify-between">
                   <div class="flex items-center justify-between pb-1 border-b border-white/15 text-[9px] font-black text-blue-200">
-                    <span>Global Valuation</span>
+                    <span>Approx. Valuation</span>
                     <span class="text-[8px] text-blue-300">↩ Flip Back</span>
                   </div>
                   <div class="grid grid-cols-2 gap-1.5 my-1 text-center font-mono text-[10px]">
@@ -603,7 +592,6 @@
             </div>
           </div>
 
-          <!-- Inside App Dashboard Preview -->
           <div class="p-3.5 space-y-2.5 text-left">
             <div class="p-2.5 rounded-2xl bg-gradient-to-tr from-slate-100 to-blue-50 dark:from-[#11192e] dark:to-[#172554]/50 border border-blue-200/80 dark:border-blue-400/20">
               <div class="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider text-blue-800 dark:text-blue-300">
@@ -635,7 +623,6 @@
             </div>
           </div>
 
-          <!-- Bottom Navigation Dock Preview -->
           <div class="mx-3 mb-2 p-2 rounded-2xl bg-white dark:bg-[#0D1322] border border-slate-200 dark:border-white/10 flex items-center justify-around text-xs shadow-sm">
             <span class="text-blue-700 dark:text-blue-400 font-bold text-[10px]">Home</span>
             <span class="text-slate-400 text-[10px]">Calendar</span>
@@ -690,7 +677,6 @@
       </div>
     </section>
 
-    <!-- CLEAN FOOTER -->
     <footer class="max-w-5xl mx-auto px-6 pt-8 pb-4 border-t border-slate-200/50 dark:border-white/10 text-center">
       <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Expense Tracker Native v2.10 • Created by ZEE🖤</p>
     </footer>
@@ -704,6 +690,7 @@
         <i data-lucide="info" class="w-4 h-4"></i>
       </div>
       <span id="customToastMsg" class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-snug flex-1"></span>
+      <button type="button" id="customToastActionBtn" class="hidden px-2.5 py-1 rounded-xl bg-[#1e3a8a] text-white text-[10px] font-black uppercase tracking-wider shrink-0 active:scale-95 transition"></button>
     </div>
 
     <!-- Desktop Sidebar -->
@@ -774,13 +761,11 @@
       <!-- MCB TOP HERO HEADER -->
       <div id="mcbHeaderContainer" style="margin-top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 12px);" class="md:hidden mcb-curved-banner rounded-b-[40px] pb-7 px-4 shadow-2xl relative overflow-hidden transition-all duration-300 z-10">
         
-        <!-- TOP ROW: Lang, Dynamic User Name, Theme -->
         <div class="flex items-center justify-between mb-4 relative z-20">
           <button onclick="cycleLanguage()" class="mcb-action-btn px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-sm shrink-0" id="langSwitchBtn">
             <span id="langMainLabel">English</span>
           </button>
           
-          <!-- DYNAMIC USER NAME -->
           <div class="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 max-w-[180px] pointer-events-none">
             <span id="topBarUserDisplayName" class="text-xs md:text-sm font-black text-white tracking-wide truncate uppercase"></span>
           </div>
@@ -790,11 +775,9 @@
           </button>
         </div>
 
-        <!-- 3D FLIP BALANCE CARD -->
         <div class="flip-card-container relative z-20">
           <div id="mcbFlipCard" class="flip-card-inner">
 
-            <!-- FRONT SIDE: Balance Card -->
             <div onclick="openBooksDrawer()" class="flip-card-front mcb-glass-card rounded-3xl p-5 cursor-pointer active:scale-[0.98] transition select-none">
               <div class="flex items-center justify-between mb-2">
                 <div class="flex items-center gap-2">
@@ -828,12 +811,11 @@
               </div>
             </div>
 
-            <!-- BACK SIDE: Currency Converter -->
             <div class="flip-card-back mcb-glass-card rounded-3xl p-4 text-white flex flex-col justify-between">
               <div class="flex items-center justify-between pb-2 border-b border-white/15">
                 <div class="flex items-center gap-1.5 text-xs font-black text-blue-200">
                   <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
-                  <span>Live Currency Converter</span>
+                  <span>Approx. Currency Converter</span>
                 </div>
                 <button onclick="flipCurrencyCard(false)" class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs text-white hover:bg-white/30 active:scale-90 transition">✕</button>
               </div>
@@ -867,7 +849,7 @@
               </div>
 
               <div class="text-[9px] text-blue-200/80 text-center">
-                <span>Real-time conversion based on current balance</span>
+                <span>Approx. conversion based on current balance</span>
               </div>
             </div>
 
@@ -881,7 +863,6 @@
         <!-- VIEW 1: DASHBOARD -->
         <div id="viewDashboard" class="space-y-5">
 
-          <!-- MONTH-END ROLLOVER NOTIFICATION BANNER -->
           <div id="monthRolloverNotice" class="hidden p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-400/25 flex items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
@@ -898,7 +879,6 @@
             </div>
           </div>
 
-          <!-- DAILY EXPENSE REMINDER BANNER (WHEN ENABLED IN SETTINGS) -->
           <div id="dailyExpenseReminderBanner" class="hidden p-3.5 rounded-2xl bg-blue-50/90 dark:bg-blue-950/60 border border-blue-200/90 dark:border-blue-400/25 flex items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-[#1e3a8a] text-white flex items-center justify-center shrink-0">
@@ -915,7 +895,6 @@
             </div>
           </div>
           
-          <!-- AI ADVISOR CARD -->
           <div class="p-4 rounded-3xl bg-gradient-to-tr from-slate-100 to-blue-50 dark:from-[#11192e] dark:to-[#172554]/50 border border-blue-200/80 dark:border-blue-400/20 shadow-sm relative overflow-hidden">
             <div class="flex items-center justify-between mb-2.5">
               <div class="flex items-center gap-2">
@@ -932,7 +911,6 @@
             <p id="aiAdvisorMessage" class="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed"></p>
           </div>
 
-          <!-- SMOOTH BUDGET STRIP BETWEEN AI ADVISOR & MONTHLY SPENDING CARD -->
           <div id="homeBudgetSetupStrip" onclick="openQuickBudgetModal()" class="app-card rounded-2xl px-3.5 py-2.5 cursor-pointer active:scale-[0.99] transition space-y-1.5">
             <div class="flex items-center justify-between gap-2.5">
               <div class="budget-glide-viewport">
@@ -973,7 +951,6 @@
               </div>
             </div>
 
-            <!-- Desktop Balance Card -->
             <div class="hidden md:flex rounded-3xl app-card p-6 flex-col justify-between relative overflow-hidden transition-all">
               <div class="flex items-center justify-between mb-4">
                 <div class="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center">
@@ -1003,13 +980,10 @@
             </div>
           </div>
 
-          <!-- Charts Section: FLIP CARD -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            
             <div class="flip-card-container min-h-[260px]">
               <div id="chartFlipCard" class="flip-card-inner h-full">
                 
-                <!-- FRONT: Circular Donut Chart -->
                 <div class="flip-card-front rounded-3xl app-card p-5 flex flex-col items-center justify-between h-full">
                   <div class="w-full flex items-center justify-between mb-2">
                     <span id="lblSpendingAnalytics" class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Spending Visual Breakdown</span>
@@ -1028,7 +1002,6 @@
                   </div>
                 </div>
 
-                <!-- BACK: Trending Lines Chart -->
                 <div class="flip-card-back rounded-3xl app-card p-5 flex flex-col justify-between h-full">
                   <div class="w-full flex items-center justify-between mb-2">
                     <span class="text-[11px] font-black text-blue-700 dark:text-blue-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -1127,10 +1100,8 @@
             </div>
           </div>
 
-          <!-- Monthly Archive Summary Strip in Records (Slow Smooth Marquee + 12 Months + Current Highlight) -->
           <div id="monthlyArchiveStrip" class="month-marquee-viewport no-scrollbar py-1"></div>
 
-          <!-- Month Category Breakdown View (Opens when a month pill is tapped) -->
           <div id="monthCategoryBreakdownPanel" class="hidden app-card rounded-3xl p-4 space-y-3">
             <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-white/10">
               <div>
@@ -1219,13 +1190,12 @@
               <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
                 <div class="flex-1 min-w-0">
                   <span class="text-xs font-extrabold text-slate-900 dark:text-white block">Daily Expense Reminder</span>
-                  <span id="dailyReminderStatusText" class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-tight">Off • Rozana kharcha add karne ka reminder</span>
+                  <span id="dailyReminderStatusText" class="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5 leading-tight">Off</span>
                 </div>
                 <button type="button" onclick="toggleDailyExpenseReminder()" id="btnDailyReminderToggle" class="w-36 shrink-0 py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-400/25 text-[11px] font-black uppercase tracking-wider text-blue-800 dark:text-blue-300 hover:opacity-80 active:scale-95 transition text-center">
                   Turn On
                 </button>
               </div>
-            </div>
 
             <div>
               <label id="lblCurrencySelector" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Select Currency</label>
@@ -1250,12 +1220,10 @@
               </div>
             </div>
 
-            <!-- Save Settings Button -->
             <button onclick="saveAppSettings()" id="lblSaveAppSettings" class="w-full py-3 rounded-2xl bg-gradient-to-tr from-slate-100 to-blue-50 dark:from-[#11192e] dark:to-[#172554]/60 border border-blue-200/80 dark:border-blue-400/25 text-blue-800 dark:text-blue-300 font-extrabold text-xs uppercase tracking-wider shadow-sm hover:opacity-90 active:scale-95 transition">
               Save Settings
             </button>
 
-            <!-- Wipe Records Button -->
             <button onclick="openWipeDateModal()" id="btnWipe" class="w-full py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
               <span>Wipe Book Records by Date</span>
@@ -1314,9 +1282,8 @@
       <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white dark:border-[#0d1322] pointer-events-none"></span>
     </button>
 
-    <!-- SIDE CHAT PANEL (NON-BLOCKING: STAYS OPEN WHILE USING REST OF APP) -->
+    <!-- SIDE CHAT PANEL -->
     <div id="advisorSidePanel" class="hidden rounded-3xl bg-white/95 dark:bg-[#0d1322]/95 backdrop-blur-xl border border-slate-200 dark:border-white/15 shadow-2xl flex flex-col overflow-hidden">
-      <!-- Header -->
       <div class="p-3.5 bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <div class="w-7 h-7 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
@@ -1335,17 +1302,33 @@
         </div>
       </div>
 
-      <!-- Dynamic Quick FAQ Chips -->
       <div id="advisorQuickChips" class="px-3 py-2 bg-slate-50 dark:bg-white/5 border-b border-slate-200/80 dark:border-white/10 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
 
-      <!-- Messages Feed -->
       <div id="advisorChatMessages" class="p-3.5 space-y-2.5 overflow-y-auto flex-1 no-scrollbar"></div>
 
-      <!-- Input Box -->
       <form onsubmit="handleAdvisorFormSubmit(event)" class="p-2.5 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0d1322] flex items-center gap-2 shrink-0">
         <input type="text" id="advisorChatInput" placeholder="Ask anything about the app..." class="flex-1 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
         <button type="submit" id="advisorSendBtn" class="px-3 py-2 rounded-xl bg-[#1e3a8a] hover:bg-[#2563eb] text-white text-xs font-extrabold active:scale-95 transition">Send</button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM CONFIRMATION (WEBVIEW SAFE) -->
+  <div id="appConfirmModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm app-card rounded-3xl p-6 relative shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="appConfirmTitle" class="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">Confirm Action</h3>
+        <button type="button" onclick="resolveAppConfirm(false)" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-400 hover:text-slate-800 dark:hover:text-white">✕</button>
+      </div>
+      <p id="appConfirmMessage" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium"></p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="resolveAppConfirm(false)" class="py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 font-extrabold text-xs uppercase tracking-wider active:scale-95 transition">
+          Cancel
+        </button>
+        <button type="button" onclick="resolveAppConfirm(true)" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs uppercase tracking-wider shadow-md active:scale-95 transition">
+          Confirm
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1379,7 +1362,8 @@
       </div>
     </div>
   </div>
-<!-- MODAL: ADD RECORD -->
+
+  <!-- MODAL: ADD RECORD -->
   <div id="addModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end md:items-center justify-center md:p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#0d1322] rounded-t-[32px] md:rounded-3xl p-6 border-t md:border border-slate-200/80 dark:border-white/10 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center mb-3">
@@ -1387,7 +1371,6 @@
         <button onclick="closeAddModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-500 dark:text-slate-300 hover:text-slate-800">✕</button>
       </div>
 
-      <!-- Last Entry Repeat Hint (Only shows when user has a previous entry) -->
       <div id="recentRepeatRow" class="hidden mb-3 flex flex-wrap items-center gap-1.5">
         <button type="button" id="lastEntryRepeatBtn" onclick="applyLastTransactionPreset()" class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/30 text-[10px] font-extrabold text-blue-800 dark:text-blue-300 transition"></button>
       </div>
@@ -1397,7 +1380,6 @@
         <button id="modalTabIncome" onclick="setModalType('income')" class="py-2.5 rounded-xl text-xs font-extrabold transition text-slate-500 dark:text-slate-400">I Received</button>
       </div>
 
-      <!-- Calm Live Marquee Pill (Replaces Add with Voice) -->
       <div class="mb-4">
         <div id="calmMarqueePill" class="calm-marquee-pill w-full" aria-live="off">
           <span id="calmLineOne" class="calm-marquee-line">Smooth &amp; steady keep your budget stress free.</span>
@@ -1413,7 +1395,6 @@
         </div>
       </div>
 
-      <!-- 8 Categories Grid -->
       <div id="categoryPickerContainer" class="mb-4">
         <span id="lblSelectCategory" class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-2 px-1">Select a Category</span>
         <div class="grid grid-cols-4 gap-2">
@@ -1461,7 +1442,6 @@
         <input type="text" id="modalTitleInput" placeholder="e.g. Lunch with friends" class="w-full bg-slate-50 dark:bg-black/30 border border-slate-200/70 dark:border-white/10 rounded-xl px-3 py-2.5 text-xs text-slate-800 dark:text-white focus:outline-none">
       </div>
 
-      <!-- SMART SCAN / ATTACH RECEIPT -->
       <div class="mb-4">
         <div class="flex items-center justify-between mb-1">
           <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Smart Receipt Scanner (AI Auto-Fill)</label>
@@ -1484,14 +1464,38 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT RECORD (IN RECORDS TAB) -->
+  <!-- MODAL: EDIT RECORD (WITH TYPE & CATEGORY) -->
   <div id="editTxModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-sm app-card rounded-3xl p-6 relative shadow-2xl space-y-4">
+    <div class="w-full max-w-sm app-card rounded-3xl p-6 relative shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">Edit Record</h3>
-        <button type="button" onclick="closeEditTxModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-400 hover:text-slate-800">✕</button>
+        <button type="button" onclick="closeEditTxModal()" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-xs text-slate-400 hover:text-slate-800 dark:hover:text-white">✕</button>
       </div>
       <input type="hidden" id="editTxIdInput">
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Type</label>
+          <select id="editTxTypeInput" onchange="toggleEditCategoryVisibility()" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+            <option value="expense">I Spent (Expense)</option>
+            <option value="income">I Received (Income)</option>
+          </select>
+        </div>
+        <div id="editTxCategoryGroup">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Category</label>
+          <select id="editTxCategoryInput" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+            <option value="Food/Drink">Food/Drink</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Fuel">Fuel</option>
+            <option value="Transport">Transport</option>
+            <option value="Bills">Bills</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
       <div>
         <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Amount</label>
         <input type="number" id="editTxAmountInput" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-sm font-bold font-mono text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
@@ -1619,7 +1623,7 @@
       <div id="lblDemoSub" class="text-xs text-slate-600 dark:text-slate-400 mt-2 space-y-1.5 leading-relaxed">
         <p>• <strong>Smart Daily Budgeting:</strong> Automatically tracks safe daily spending to prevent end-of-month budget shocks.</p>
         <p>• <strong>Multi-Book Ledgers:</strong> Manage personal, household, and business accounts cleanly in separate folders.</p>
-        <p>• <strong>Instant Conversion:</strong> Flip your balance card anytime for real-time foreign currency valuation.</p>
+        <p>• <strong>Instant Conversion:</strong> Flip your balance card anytime for approx. foreign currency valuation.</p>
       </div>
 
       <div class="mt-6 space-y-2">
@@ -1726,6 +1730,26 @@
 
   <!-- ==================== 3. JAVASCRIPT ENGINE ==================== -->
   <script>
+    /* LOCAL DATE HELPER (PREVENTS UTC MIDNIGHT SHIFT) */
+    function localDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const CATEGORY_ICON_MAP = {
+      'Food/Drink': '🍔',
+      'Groceries': '🛒',
+      'Fuel': '⛽',
+      'Transport': '🚗',
+      'Bills': '⚡',
+      'Shopping': '🛍️',
+      'Health': '💊',
+      'Other': '✏️',
+      'Income': '💰'
+    };
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1750,6 +1774,85 @@
         osc.stop(appAudioCtx.currentTime + 0.048);
         if (navigator.vibrate) navigator.vibrate(10);
       } catch (e) {}
+    }
+
+    const REMINDER_VAPID_PUBLIC_KEY = 'BCwZeUvr4R8SAFxjZRggLrXLYCb5kXhf9ai1V7RIAbv7urwo4RmUqtPAC5i1HUkmKoiNe5z46WpaTMHW6bsv_gk';
+
+    function reminderUrlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+    }
+
+    function getReminderDeviceUserId() {
+      if (currentUser && currentUser.id) return currentUser.id;
+      let guestId = localStorage.getItem('ET_DEVICE_PUSH_USER_ID');
+      if (!guestId) {
+        guestId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : 'guest-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('ET_DEVICE_PUSH_USER_ID', guestId);
+      }
+      return guestId;
+    }
+
+    async function enableExpenseReminders(userId = null, scheduleConfig = {
+      morning: true,
+      afternoon: true,
+      night: true
+    }) {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        showToast('Is browser mein background push notifications support nahi hain.');
+        return false;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        showToast('Notification permission allow nahi ki gayi.');
+        return false;
+      }
+
+      if (!REMINDER_VAPID_PUBLIC_KEY || REMINDER_VAPID_PUBLIC_KEY === 'YOUR_VAPID_PUBLIC_KEY_HERE') {
+        console.warn('VAPID Public Key abhi set nahi ki gayi; local notification active hai.');
+        return true;
+      }
+
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: reminderUrlBase64ToUint8Array(REMINDER_VAPID_PUBLIC_KEY)
+        });
+      }
+
+      const subJson = subscription.toJSON();
+      const targetUserId = userId || getReminderDeviceUserId();
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from('push_subscriptions')
+          .upsert({
+            user_id: targetUserId,
+            endpoint: subJson.endpoint,
+            p256dh: subJson.keys?.p256dh || '',
+            auth: subJson.keys?.auth || '',
+            morning_enabled: scheduleConfig.morning,
+            afternoon_enabled: scheduleConfig.afternoon,
+            night_enabled: scheduleConfig.night,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'endpoint' });
+
+        if (error) {
+          console.error('Subscription save error:', error);
+          showToast('Reminder subscription Supabase mein save nahi ho saki.');
+          return false;
+        }
+      }
+
+      return true;
     }
 
     document.addEventListener('click', (e) => {
@@ -1805,7 +1908,7 @@
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
             if (isIOS) {
               openWorkspaceSafely();
-              alert("To add to iPhone Home Screen:\n1. Tap the Share icon below\n2. Select 'Add to Home Screen' 📲");
+              showToast("Tap Share below, then select 'Add to Home Screen' 📲");
             } else {
               if (typeof showToast === 'function') {
                 showToast("Opening workspace... Add to Home screen from browser menu (⋮)");
@@ -1875,16 +1978,57 @@
       }
     }
 
+    /* TOAST WITH OPTIONAL UNDO ACTION */
     let toastTimeout = null;
-    function showToast(message) {
+    function showToast(message, actionLabel = null, onAction = null, durationMs = 3500) {
       const box = document.getElementById('customToastBox');
       const msg = document.getElementById('customToastMsg');
+      const actionBtn = document.getElementById('customToastActionBtn');
       if (!box || !msg) return;
       msg.textContent = message;
+
+      if (actionBtn) {
+        if (actionLabel && typeof onAction === 'function') {
+          actionBtn.textContent = actionLabel;
+          actionBtn.classList.remove('hidden');
+          actionBtn.onclick = () => {
+            if (toastTimeout) clearTimeout(toastTimeout);
+            actionBtn.classList.add('hidden');
+            box.classList.add('hidden');
+            onAction();
+          };
+        } else {
+          actionBtn.classList.add('hidden');
+          actionBtn.onclick = null;
+        }
+      }
+
       box.classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
       if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => box.classList.add('hidden'), 3500);
+      toastTimeout = setTimeout(() => {
+        if (actionBtn) actionBtn.classList.add('hidden');
+        box.classList.add('hidden');
+      }, durationMs);
+    }
+
+    /* CUSTOM WEBVIEW-SAFE CONFIRM MODAL */
+    let pendingConfirmCallback = null;
+    function openAppConfirmModal(title, message, onConfirm) {
+      closeAllModals('appConfirmModal');
+      pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+      const tEl = document.getElementById('appConfirmTitle');
+      const mEl = document.getElementById('appConfirmMessage');
+      if (tEl) tEl.textContent = title || 'Confirm Action';
+      if (mEl) mEl.textContent = message || 'Are you sure?';
+      showModalById('appConfirmModal');
+    }
+
+    function resolveAppConfirm(confirmed) {
+      const cb = pendingConfirmCallback;
+      pendingConfirmCallback = null;
+      hideModalById('appConfirmModal');
+      if (confirmed && cb) cb();
     }
 
     const SUPABASE_PROJECT_URL = 'https://hzcvjikuevxmiyrgdiec.supabase.co';
@@ -2140,16 +2284,14 @@
       if (box) box.classList.add('hidden');
     }
 
-    /* DAILY EXPENSE REMINDER (SETTINGS TOGGLE + DAILY ALERT) */
+    /* DAILY EXPENSE REMINDER (SETTINGS TOGGLE + PUSH SUBSCRIPTION) */
     function renderDailyReminderSettingsUI() {
       const statusEl = document.getElementById('dailyReminderStatusText');
       const btnEl = document.getElementById('btnDailyReminderToggle');
       const enabled = !!settings.dailyReminderEnabled;
 
       if (statusEl) {
-        statusEl.textContent = enabled
-          ? "On • Rozana kharcha add karne ka reminder active hai"
-          : "Off • Rozana kharcha add karne ka reminder";
+        statusEl.textContent = enabled ? "On" : "Off";
       }
       if (btnEl) {
         btnEl.textContent = enabled ? "On ✓" : "Turn On";
@@ -2160,25 +2302,26 @@
     }
 
     async function toggleDailyExpenseReminder() {
-      settings.dailyReminderEnabled = !settings.dailyReminderEnabled;
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      renderDailyReminderSettingsUI();
+      const nextState = !settings.dailyReminderEnabled;
 
-      if (settings.dailyReminderEnabled) {
+      if (nextState) {
+        const ok = await enableExpenseReminders(currentUser?.id || null, {
+          morning: true,
+          afternoon: true,
+          night: true
+        });
+        if (!ok) return;
+
+        settings.dailyReminderEnabled = true;
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
         localStorage.removeItem(DAILY_REMINDER_DISMISSED_KEY);
-        if ('Notification' in window && Notification.permission !== 'granted') {
-          try {
-            const perm = await Notification.requestPermission();
-            if (perm === 'granted') {
-              new Notification("Expense Tracker", {
-                body: "Daily reminder on! Aaj ka expense add kar lo."
-              });
-            }
-          } catch (e) {}
-        }
-        showToast("Daily expense reminder turned ON! 🔔");
+        renderDailyReminderSettingsUI();
+        showToast("Daily expense reminders turned ON! 🔔");
         syncDailyExpenseReminder();
       } else {
+        settings.dailyReminderEnabled = false;
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        renderDailyReminderSettingsUI();
         const banner = document.getElementById('dailyExpenseReminderBanner');
         if (banner) banner.classList.add('hidden');
         showToast("Daily expense reminder turned OFF.");
@@ -2198,7 +2341,7 @@
         return;
       }
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = localDateStr();
       const dismissedDate = localStorage.getItem(DAILY_REMINDER_DISMISSED_KEY);
       const currentBook = getActiveBook();
       const hasEntryToday = currentBook.transactions.some(t => t.rawDate === todayStr);
@@ -2218,7 +2361,7 @@
           if ('Notification' in window && Notification.permission === 'granted') {
             try {
               new Notification("Expense Tracker", {
-                body: "Aaj ka expense add kar lo!"
+                body: "Good morning! Don't forget to add today's expenses."
               });
             } catch (e) {}
           }
@@ -2227,22 +2370,39 @@
     }
 
     function dismissDailyReminderToday() {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = localDateStr();
       localStorage.setItem(DAILY_REMINDER_DISMISSED_KEY, todayStr);
       const banner = document.getElementById('dailyExpenseReminderBanner');
       if (banner) banner.classList.add('hidden');
     }
 
-    /* EDIT RECORD IN RECORDS TAB */
+    /* EDIT RECORD IN RECORDS TAB (TYPE, CATEGORY, AMOUNT, TITLE, DATE) */
+    function toggleEditCategoryVisibility() {
+      const typeVal = document.getElementById('editTxTypeInput')?.value || 'expense';
+      const catGroup = document.getElementById('editTxCategoryGroup');
+      if (catGroup) {
+        if (typeVal === 'income') catGroup.classList.add('hidden');
+        else catGroup.classList.remove('hidden');
+      }
+    }
+
     function openEditTxModal(id) {
       const currentBook = getActiveBook();
       const tx = currentBook.transactions.find(t => t.id === id);
       if (!tx) return;
       closeAllModals('editTxModal');
       document.getElementById('editTxIdInput').value = tx.id;
+      const typeEl = document.getElementById('editTxTypeInput');
+      const catEl = document.getElementById('editTxCategoryInput');
+      if (typeEl) typeEl.value = tx.type === 'income' ? 'income' : 'expense';
+      if (catEl) {
+        const standardCats = ['Food/Drink', 'Groceries', 'Fuel', 'Transport', 'Bills', 'Shopping', 'Health', 'Other'];
+        catEl.value = standardCats.includes(tx.category) ? tx.category : 'Other';
+      }
+      toggleEditCategoryVisibility();
       document.getElementById('editTxAmountInput').value = tx.amount;
       document.getElementById('editTxTitleInput').value = tx.title;
-      document.getElementById('editTxDateInput').value = tx.rawDate || new Date().toISOString().split('T')[0];
+      document.getElementById('editTxDateInput').value = tx.rawDate || localDateStr();
       showModalById('editTxModal');
     }
 
@@ -2252,6 +2412,8 @@
 
     function saveEditedTransaction() {
       const id = Number(document.getElementById('editTxIdInput').value);
+      const newType = document.getElementById('editTxTypeInput')?.value || 'expense';
+      const newCat = document.getElementById('editTxCategoryInput')?.value || 'Other';
       const newAmt = parseFloat(document.getElementById('editTxAmountInput').value);
       const newTitle = (document.getElementById('editTxTitleInput').value || '').trim();
       const newRawDate = document.getElementById('editTxDateInput').value;
@@ -2265,6 +2427,9 @@
       const tx = currentBook.transactions.find(t => t.id === id);
       if (!tx) return;
 
+      tx.type = newType;
+      tx.category = newType === 'income' ? 'Income' : newCat;
+      tx.icon = CATEGORY_ICON_MAP[tx.category] || (newType === 'income' ? '💰' : '✏️');
       tx.amount = newAmt;
       if (newTitle) tx.title = newTitle;
       if (newRawDate) {
@@ -2281,7 +2446,7 @@
       showToast("Record updated!");
     }
 
-    /* UNIFIED ANDROID & iOS STATUS BAR SYNC (LIGHT + DARK + ALL TABS) */
+    /* UNIFIED ANDROID & iOS STATUS BAR SYNC */
     function updateNativeStatusBar() {
       const isDark = document.documentElement.classList.contains('dark');
       const appSection = document.getElementById('mainAppSection');
@@ -2308,10 +2473,6 @@
 
       const fill = document.getElementById('nativeStatusBarFill');
       if (fill) fill.style.backgroundColor = barColor;
-    }
-
-    function syncStatusBarTheme() {
-      updateNativeStatusBar();
     }
 
     /* DRAGGABLE FLOATING ADVISOR BUBBLE + NON-BLOCKING SIDE CHAT PANEL */
@@ -2478,7 +2639,7 @@
         chipUr: 'کرنسی کنورٹر اور پرائیویسی',
         qEn: 'How do I convert currency or hide my balance?',
         qUr: 'کرنسی کیسے تبدیل کریں یا بیلنس کیسے چھپائیں؟',
-        aEn: 'Tap "Convert Currency" on the Balance Card to flip it 3D for USD, AED, SAR, EUR, and GBP values. Tap the Eye icon next to your balance anytime to hide/show figures.',
+        aEn: 'Tap "Convert Currency" on the Balance Card to flip it 3D for approx. USD, AED, SAR, EUR, and GBP values. Tap the Eye icon next to your balance anytime to hide/show figures.',
         aUr: 'بیلنس کارڈ پر "Convert Currency" دبانے سے کارڈ پلٹ کر USD، AED، SAR، EUR اور GBP میں رقم دکھا دیتا ہے۔ بیلنس چھپانے کے لیے ساتھ بنے آنکھ (Eye) آئیکن پر ٹیپ کریں۔'
       },
       {
@@ -2505,17 +2666,17 @@
         chipUr: 'تلاش اور CSV ایکسپورٹ',
         qEn: 'How do I search, edit, or export records to Excel (CSV)?',
         qUr: 'پرانا ریکارڈ کیسے تلاش/ایڈٹ کریں یا ایکسل (CSV) نکالیں؟',
-        aEn: 'Go to Records to search by note, category, or amount, tap the pencil icon to edit any entry, or tap "Export CSV" (PRO) to download the active book.',
-        aUr: 'ریکارڈز ٹیب میں سرچ بار سے ریکارڈ تلاش کریں، پنسل آئیکن سے کسی بھی انٹری میں ترمیم کریں، یا ایکسل شیٹ کے لیے "Export CSV" استعمال کریں۔'
+        aEn: 'Go to Records to search by note, category, or amount, tap the pencil icon to edit any entry (including type and category), or tap "Export CSV" (PRO) to download the active book.',
+        aUr: 'ریکارڈز ٹیب میں سرچ بار سے ریکارڈ تلاش کریں، پنسل آئیکن سے کسی بھی انٹری کی قسم، کیٹیگری یا رقم میں ترمیم کریں، یا ایکسل شیٹ کے لیے "Export CSV" استعمال کریں۔'
       },
       {
-        keys: ['delete', 'wipe', 'remove', 'clear', 'demo', 'sample', 'theme', 'dark', 'light', 'urdu', 'language', 'mitana'],
-        chipEn: 'Delete, Demo & Theme',
-        chipUr: 'ریکارڈ مٹانا، ڈیمو اور تھیم',
-        qEn: 'How do I delete records, try Demo data, or switch Urdu/Dark mode?',
-        qUr: 'ریکارڈ کیسے مٹائیں، ڈیمو دیکھیں، یا اردو/ڈارک موڈ بدلیں؟',
-        aEn: 'Tap "✕" beside any entry to delete it, or use Settings > "Wipe Book Records by Date" for a full date. Use Home top buttons to switch English/Urdu or Light/Dark mode.',
-        aUr: 'کسی انٹری کے سامنے "✕" دبا کر مٹائیں، یا Settings میں "Wipe Book Records by Date" سے پوری تاریخ صاف کریں۔ ہوم کے اوپری بٹنوں سے زبان اور تھیم بدلیں۔'
+        keys: ['delete', 'wipe', 'remove', 'clear', 'demo', 'sample', 'theme', 'dark', 'light', 'urdu', 'language', 'mitana', 'undo'],
+        chipEn: 'Delete, Undo & Theme',
+        chipUr: 'ریکارڈ مٹانا، انڈو اور تھیم',
+        qEn: 'How do I delete records (with Undo), try Demo data, or switch Urdu/Dark mode?',
+        qUr: 'ریکارڈ کیسے مٹائیں (اور انڈو کریں)، ڈیمو دیکھیں، یا اردو/ڈارک موڈ بدلیں؟',
+        aEn: 'Tap "✕" beside any entry to delete it (with a 5-second Undo option), or use Settings > "Wipe Book Records by Date" for a full date. Use Home top buttons to switch English/Urdu or Light/Dark mode.',
+        aUr: 'کسی انٹری کے سامنے "✕" دبا کر مٹائیں (5 سیکنڈ تک Undo کا آپشن ملتا ہے)، یا Settings میں "Wipe Book Records by Date" سے پوری تاریخ صاف کریں۔ ہوم کے اوپری بٹنوں سے زبان اور تھیم بدلیں۔'
       }
     ];
 
@@ -2897,7 +3058,7 @@
     }
 
     function getAILimitStatus() {
-      const today = new Date().toISOString().split('T')[0];
+      const today = localDateStr();
       let usage = JSON.parse(localStorage.getItem('ET_AI_USAGE')) || { date: today, count: 0 };
       if (usage.date !== today) {
         usage = { date: today, count: 0 };
@@ -3027,7 +3188,7 @@
     }
 
     function closeAllModals(exceptId = null) {
-      ['addModal', 'demoModal', 'authModal', 'booksDrawer', 'wipeDateModal', 'proSubModal', 'editTxModal', 'quickBudgetModal'].forEach((id) => {
+      ['addModal', 'demoModal', 'authModal', 'booksDrawer', 'wipeDateModal', 'proSubModal', 'editTxModal', 'quickBudgetModal', 'appConfirmModal'].forEach((id) => {
         if (id !== exceptId) {
           hideModalById(id);
         }
@@ -3093,7 +3254,7 @@
     function openWipeDateModal() {
       closeAllModals('wipeDateModal');
       const picker = document.getElementById('customWipeDatePicker');
-      if (picker) picker.value = new Date().toISOString().split('T')[0];
+      if (picker) picker.value = localDateStr();
       renderWipeDateModal();
       showModalById('wipeDateModal');
       if (window.lucide) lucide.createIcons();
@@ -3169,8 +3330,8 @@
         return;
       }
 
-      let assignedCategory = modalSelectedCategory;
-      if (modalSelectedCategory === 'Other') {
+      let assignedCategory = modalSelectedType === 'income' ? 'Income' : modalSelectedCategory;
+      if (modalSelectedType === 'expense' && modalSelectedCategory === 'Other') {
         if (customOtherVal !== '') {
           assignedCategory = customOtherVal;
           if (!title) title = customOtherVal;
@@ -3194,7 +3355,7 @@
         icon: modalSelectedType === 'income' ? '💰' : modalCategoryIcon,
         receipt: attachedReceiptBase64 || null,
         date: now.toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' }),
-        rawDate: now.toISOString().split('T')[0],
+        rawDate: localDateStr(now),
         time: now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })
       };
 
@@ -3215,8 +3376,9 @@
         localStorage.setItem(DEMO_BACKUP_KEY, JSON.stringify(backupPayload));
       }
 
-      const todayStr = new Date().toISOString().split('T')[0];
-      const todayFormatted = new Date().toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' });
+      const now = new Date();
+      const todayStr = localDateStr(now);
+      const todayFormatted = now.toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' });
 
       currentBook.transactions = [
         { id: 101, title: 'Freelance Payout', amount: 85000, type: 'income', category: 'Income', icon: '💰', receipt: null, date: todayFormatted, rawDate: todayStr, time: '11:00 AM' },
@@ -3414,11 +3576,27 @@
       return row;
     }
 
+    /* DELETE WITH 5-SECOND UNDO */
     function deleteTransaction(id) {
       const currentBook = getActiveBook();
-      currentBook.transactions = currentBook.transactions.filter(t => t.id !== id);
+      const idx = currentBook.transactions.findIndex(t => t.id === id);
+      if (idx === -1) return;
+
+      const deletedTx = currentBook.transactions[idx];
+      const targetBookId = currentBook.id;
+
+      currentBook.transactions.splice(idx, 1);
       persist();
       if (currentActiveTab === 'transactions') renderFullLedger();
+
+      showToast(`Deleted "${deletedTx.title}"`, 'Undo', () => {
+        const book = state.books.find(b => b.id === targetBookId) || getActiveBook();
+        const insertAt = Math.min(idx, book.transactions.length);
+        book.transactions.splice(insertAt, 0, deletedTx);
+        persist();
+        if (currentActiveTab === 'transactions') renderFullLedger();
+        showToast('Entry restored!');
+      }, 5000);
     }
 
     function handleLedgerSearch() {
@@ -3670,15 +3848,19 @@
     function deleteCustomBook(bookId) {
       const target = state.books.find(b => b.id === bookId);
       if (!target) return;
-      if (confirm(`Are you sure you want to delete "${target.name}" and all its records?`)) {
-        state.books = state.books.filter(b => b.id !== bookId);
-        if (state.activeBookId === bookId) {
-          state.activeBookId = 'book-1';
+      openAppConfirmModal(
+        'Delete Book',
+        `Are you sure you want to delete "${target.name}" and all its records?`,
+        () => {
+          state.books = state.books.filter(b => b.id !== bookId);
+          if (state.activeBookId === bookId) {
+            state.activeBookId = 'book-1';
+          }
+          persist();
+          renderBooksDrawer();
+          showToast("Book deleted successfully!");
         }
-        persist();
-        renderBooksDrawer();
-        showToast("Book deleted successfully!");
-      }
+      );
     }
 
     function createNewBook() {
@@ -3741,28 +3923,36 @@
     }
 
     function confirmWipeDate(targetDate) {
-      if (confirm(`Are you sure you want to delete all records for ${targetDate}?`)) {
-        const currentBook = getActiveBook();
-        const initialCount = currentBook.transactions.length;
-        currentBook.transactions = currentBook.transactions.filter(t => t.rawDate !== targetDate);
-        if (currentBook.transactions.length === initialCount) {
-          showToast(`No records found for ${targetDate}`);
-        } else {
-          persist();
-          closeWipeDateModal();
-          showToast("Records wiped for " + targetDate);
+      openAppConfirmModal(
+        'Delete Date Records',
+        `Are you sure you want to delete all records for ${targetDate}?`,
+        () => {
+          const currentBook = getActiveBook();
+          const initialCount = currentBook.transactions.length;
+          currentBook.transactions = currentBook.transactions.filter(t => t.rawDate !== targetDate);
+          if (currentBook.transactions.length === initialCount) {
+            showToast(`No records found for ${targetDate}`);
+          } else {
+            persist();
+            closeWipeDateModal();
+            showToast("Records wiped for " + targetDate);
+          }
         }
-      }
+      );
     }
 
     function confirmWipeAllRecords() {
-      if (confirm("Are you sure you want to delete ALL records in this book?")) {
-        const currentBook = getActiveBook();
-        currentBook.transactions = [];
-        persist();
-        closeWipeDateModal();
-        showToast("All records cleared in this book.");
-      }
+      openAppConfirmModal(
+        'Wipe Entire Book',
+        'Are you sure you want to delete ALL records in this book?',
+        () => {
+          const currentBook = getActiveBook();
+          currentBook.transactions = [];
+          persist();
+          closeWipeDateModal();
+          showToast("All records cleared in this book.");
+        }
+      );
     }
 
     function updateAIAdvisor(catTotals, totalOut) {
@@ -4194,7 +4384,6 @@
       setTxt('lblAiAdvisorTitle', settings.language === 'ur' ? "اے آئی فنانشل ایڈوائزر" : "AI Financial Advisor");
 
       setTxt('lblAllTransactions', l.allTransactions);
-      setTxt('lblSettingsTitle', l.settingsTitle);
       setTxt('lblCurrencySelector', l.currencySelector);
       setTxt('lblMonthlyBudgetCap', l.monthlyBudgetCap);
       setTxt('lblSaveAppSettings', l.saveAppSettings);
@@ -4251,7 +4440,7 @@
       const link = document.createElement("a");
       const cleanBookName = currentBook.name.replace(/\s+/g, '_');
       link.setAttribute("href", url);
-      link.setAttribute("download", `Expense_Report_${cleanBookName}_${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute("download", `Expense_Report_${cleanBookName}_${localDateStr()}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -4284,10 +4473,10 @@
         navigator.clipboard.writeText(fullText).then(() => {
           showToast("Invite link copied to clipboard! 📋");
         }).catch(() => {
-          prompt("Copy this invite link to share on WhatsApp or SMS:", fullText);
+          showToast("Invite link ready: " + data.url);
         });
       } else {
-        prompt("Copy this invite link to share on WhatsApp or SMS:", fullText);
+        showToast("Invite link ready: " + data.url);
       }
     }
 
