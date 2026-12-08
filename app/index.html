@@ -13,6 +13,31 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="app-icon.png">
   <link rel="apple-touch-icon" href="app-icon.png">
+<link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="app-icon.png">
+  <link rel="apple-touch-icon" href="app-icon.png">
+
+  <!-- Yahan paste karein (Tailwind se pehle) -->
+  <script>
+    (function () {
+      try {
+        var isStandalone =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true ||
+          document.referrer.includes('android-app://') ||
+          localStorage.getItem('EXPENSE_TRACKER_PWA_INSTALLED') === 'true';
+
+        if (isStandalone) {
+          var style = document.createElement('style');
+          style.id = 'zeroFlashBootStyle';
+          style.textContent =
+            '#landingShowcaseSection{display:none!important;}' +
+            '#mainAppSection{display:flex!important;}';
+          document.head.appendChild(style);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1797,69 +1822,219 @@
       return guestId;
     }
 
-    async function enableExpenseReminders(userId = null, scheduleConfig = {
-      morning: true,
-      afternoon: true,
-      night: true
-    }) {
-      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        showToast('Is browser mein background push notifications support nahi hain.');
-        return false;
-      }
+    const EXPENSE_REMINDER_SLOTS = {
+  morning: {
+    hour: 9,
+    minute: 0,
+    title: 'Expense Tracker • Good Morning',
+    body: 'Good morning! Aaj ke expenses aur budget plan check kar lein.'
+  },
+  afternoon: {
+    hour: 14,
+    minute: 0,
+    title: 'Expense Tracker • Good Afternoon',
+    body: 'Good afternoon! Dopahar tak ke kharchay record karna na bhoolen.'
+  },
+  night: {
+    hour: 22,
+    minute: 0,
+    title: 'Expense Tracker • Good Night',
+    body: 'Good night! Sone se pehle aaj ka hisab save aur verify kar lein.'
+  }
+};
 
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') {
-        showToast('Notification permission allow nahi ki gayi.');
-        return false;
-      }
+function getExpenseAppIconUrl() {
+  try {
+    return new URL('./app-icon.png', window.location.href).href;
+  } catch (e) {
+    return 'app-icon.png';
+  }
+}
 
-      if (!REMINDER_VAPID_PUBLIC_KEY || REMINDER_VAPID_PUBLIC_KEY === 'YOUR_VAPID_PUBLIC_KEY_HERE') {
-        console.warn('VAPID Public Key abhi set nahi ki gayi; local notification active hai.');
+function getExpenseTodayDateKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+async function showExpenseAppNotification({
+  title,
+  body,
+  tag = 'expense-general',
+  isTest = false,
+  extraData = {}
+}) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') {
+    return false;
+  }
+
+  const options = {
+    body,
+    icon: getExpenseAppIconUrl(),
+    tag: isTest ? 'expense-reminder-test' : tag,
+    renotify: Boolean(isTest),
+    silent: false,
+    data: {
+      url: window.location.href,
+      sentAt: Date.now(),
+      ...extraData
+    }
+  };
+
+  try {
+    if ('serviceWorker' in navigator) {
+      const registration = await navigator.serviceWorker.ready;
+      if (registration && typeof registration.showNotification === 'function') {
+        await registration.showNotification(title, options);
         return true;
       }
-
-      const registration = await navigator.serviceWorker.ready;
-      let subscription = await registration.pushManager.getSubscription();
-
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: reminderUrlBase64ToUint8Array(REMINDER_VAPID_PUBLIC_KEY)
-        });
-      }
-
-      const subJson = subscription.toJSON();
-      const targetUserId = userId || getReminderDeviceUserId();
-
-      if (supabaseClient) {
-        const { error } = await supabaseClient
-          .from('push_subscriptions')
-          .upsert({
-            user_id: targetUserId,
-            endpoint: subJson.endpoint,
-            p256dh: subJson.keys?.p256dh || '',
-            auth: subJson.keys?.auth || '',
-            morning_enabled: scheduleConfig.morning,
-            afternoon_enabled: scheduleConfig.afternoon,
-            night_enabled: scheduleConfig.night,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'endpoint' });
-
-        if (error) {
-          console.error('Subscription save error:', error);
-          showToast('Reminder subscription Supabase mein save nahi ho saki.');
-          return false;
-        }
-      }
-
-      return true;
     }
+  } catch (e) {}
 
-    document.addEventListener('click', (e) => {
-      if (e.target.closest('button, a, input, select, [role="button"], .cat-btn, .cat-pill')) {
-        playTactileUiSound();
+  try {
+    const n = new Notification(title, options);
+    n.onclick = () => {
+      window.focus();
+      n.close();
+    };
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function runDueExpenseReminders(scheduleConfig = {
+  morning: true,
+  afternoon: true,
+  night: true
+}) {
+  if (localStorage.getItem('EXPENSE_DAILY_REMINDER_ENABLED') === 'false') {
+    return;
+  }
+  if (!('Notification' in window) || Notification.permission !== 'granted') {
+    return;
+  }
+
+  const now = new Date();
+  const todayKey = getExpenseTodayDateKey();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  for (const [slotKey, slot] of Object.entries(EXPENSE_REMINDER_SLOTS)) {
+    if (scheduleConfig[slotKey] === false) continue;
+
+    const sentKey = `EXPENSE_REMINDER_SENT_${slotKey.toUpperCase()}_${todayKey}`;
+    if (localStorage.getItem(sentKey) === '1') continue;
+
+    const scheduledMinutes = slot.hour * 60 + slot.minute;
+    if (currentMinutes >= scheduledMinutes) {
+      const sent = await showExpenseAppNotification({
+        title: slot.title,
+        body: slot.body,
+        tag: `expense-${slotKey}-${todayKey}`,
+        isTest: false,
+        extraData: { slot: slotKey }
+      });
+
+      if (sent) {
+        localStorage.setItem(sentKey, '1');
       }
-    }, { passive: true });
+    }
+  }
+}
+
+async function enableExpenseReminders(userId = null, scheduleConfig = {
+  morning: true,
+  afternoon: true,
+  night: true
+}) {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    showToast('Is browser mein background push notifications support nahi hain.');
+    return false;
+  }
+
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') {
+    showToast('Notification permission allow nahi ki gayi.');
+    return false;
+  }
+
+  localStorage.setItem('EXPENSE_DAILY_REMINDER_ENABLED', 'true');
+  localStorage.setItem('EXPENSE_REMINDER_SCHEDULE', JSON.stringify(scheduleConfig));
+
+  if (!REMINDER_VAPID_PUBLIC_KEY || REMINDER_VAPID_PUBLIC_KEY === 'YOUR_VAPID_PUBLIC_KEY_HERE') {
+    console.warn('VAPID Public Key abhi set nahi ki gayi; local morning/afternoon/night notification active hai.');
+    await runDueExpenseReminders(scheduleConfig);
+    return true;
+  }
+
+  const registration = await navigator.serviceWorker.ready;
+  let subscription = await registration.pushManager.getSubscription();
+
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: reminderUrlBase64ToUint8Array(REMINDER_VAPID_PUBLIC_KEY)
+    });
+  }
+
+  const subJson = subscription.toJSON();
+  const targetUserId = userId || getReminderDeviceUserId();
+
+  if (supabaseClient) {
+    const { error } = await supabaseClient
+      .from('push_subscriptions')
+      .upsert({
+        user_id: targetUserId,
+        endpoint: subJson.endpoint,
+        p256dh: subJson.keys?.p256dh || '',
+        auth: subJson.keys?.auth || '',
+        morning_enabled: scheduleConfig.morning,
+        afternoon_enabled: scheduleConfig.afternoon,
+        night_enabled: scheduleConfig.night,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'endpoint' });
+
+    if (error) {
+      console.error('Subscription save error:', error);
+      showToast('Reminder subscription Supabase mein save nahi ho saki.');
+      return false;
+    }
+  }
+
+  await runDueExpenseReminders(scheduleConfig);
+  return true;
+}
+
+function getSavedExpenseReminderSchedule() {
+  try {
+    const raw = localStorage.getItem('EXPENSE_REMINDER_SCHEDULE');
+    if (!raw) return { morning: true, afternoon: true, night: true };
+    const parsed = JSON.parse(raw);
+    return {
+      morning: parsed.morning !== false,
+      afternoon: parsed.afternoon !== false,
+      night: parsed.night !== false
+    };
+  } catch (e) {
+    return { morning: true, afternoon: true, night: true };
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  runDueExpenseReminders(getSavedExpenseReminderSchedule());
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    runDueExpenseReminders(getSavedExpenseReminderSchedule());
+  }
+});
+
+setInterval(() => {
+  runDueExpenseReminders(getSavedExpenseReminderSchedule());
+}, 5 * 60 * 1000);
 
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
