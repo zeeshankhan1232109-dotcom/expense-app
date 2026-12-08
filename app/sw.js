@@ -1,131 +1,67 @@
-const CACHE_NAME = 'expense-tracker-v27';
-const ASSETS_TO_CACHE = [
-  './',
-  './index.html',
-  './manifest.json',
-  './app-icon.png',
-  'https://cdn.tailwindcss.com',
-  'https://unpkg.com/lucide@latest',
-  'https://cdn.jsdelivr.net/npm/chart.js',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
-];
+const CACHE_NAME = 'expense-tracker-v1';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      for (const asset of ASSETS_TO_CACHE) {
-        try {
-          await cache.add(asset);
-        } catch (err) {
-          // Skip if an external asset fails during install
-        }
-      }
-    })
-  );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
-      );
-    })
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-
-  const url = new URL(event.request.url);
-
-  // Supabase API / auth requests ko cache na karein
-  if (url.hostname.includes('supabase.co')) return;
-
-  // Page navigation: pehle network try kare, offline ho toh cached index.html de
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return networkResponse;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  // Local + CDN assets (Tailwind, icons, charts, fonts): cache-first with network update
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (
-            networkResponse &&
-            (networkResponse.status === 200 || networkResponse.type === 'opaque')
-          ) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
   );
 });
 
-// Background Push Notification Handler
 self.addEventListener('push', (event) => {
   let payload = {
     title: 'Expense Tracker',
-    body: "Don't forget to add today's expenses.",
+    body: '',
     url: './index.html',
-    tag: 'expense-push-alert'
+    icon: './icon-192.png'
   };
 
-  if (event.data) {
-    try {
+  try {
+    if (event.data) {
       const parsed = event.data.json();
-      payload = { ...payload, ...parsed };
-    } catch (e) {
+      payload = {
+        ...payload,
+        ...parsed,
+        title: parsed.title || 'Expense Tracker',
+        icon: parsed.icon || './icon-192.png'
+      };
+    }
+  } catch (_) {
+    if (event.data) {
       payload.body = event.data.text();
     }
   }
 
-  const iconUrl = new URL('./app-icon.png', self.location.origin).href;
-  const targetUrl = new URL(payload.url || './index.html', self.location.origin).href;
-
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: iconUrl,
-      tag: payload.tag || `expense-push-${Date.now()}`,
+      icon: payload.icon,
+      badge: payload.icon,
+      tag: 'expense-tracker-alert',
       renotify: true,
-      data: { url: targetUrl }
+      requireInteraction: true,
+      data: { url: payload.url || './index.html' }
     })
   );
 });
 
-// Open App on Notification Tap
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl =
-    (event.notification.data && event.notification.data.url) ||
-    new URL('./index.html', self.location.origin).href;
+  const targetUrl = event.notification?.data?.url || './index.html';
 
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      for (const client of windowClients) {
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
         if ('focus' in client) {
+          client.navigate(targetUrl);
           return client.focus();
         }
       }
