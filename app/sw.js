@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expense-tracker-v25';
+const CACHE_NAME = 'expense-tracker-v26';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -104,7 +104,6 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(payload.title, {
       body: payload.body,
       icon: './app-icon.png',
-      badge: './app-icon.png',
       tag: 'daily-expense-reminder',
       renotify: true,
       data: { url: payload.url || './index.html' }
