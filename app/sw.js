@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expense-tracker-v1';
+const CACHE_NAME = 'expense-tracker-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -21,7 +21,8 @@ self.addEventListener('push', (event) => {
     title: 'Expense Tracker',
     body: '',
     url: './index.html',
-    icon: './icon-192.png'
+    icon: './icon-192.png',
+    tag: 'expense-tracker-alert'
   };
 
   try {
@@ -30,8 +31,9 @@ self.addEventListener('push', (event) => {
       payload = {
         ...payload,
         ...parsed,
-        title: parsed.title || 'Expense Tracker',
-        icon: parsed.icon || './icon-192.png'
+        title: 'Expense Tracker',
+        icon: './icon-192.png',
+        tag: parsed.tag || 'expense-tracker-alert'
       };
     }
   } catch (_) {
@@ -45,7 +47,7 @@ self.addEventListener('push', (event) => {
       body: payload.body,
       icon: payload.icon,
       badge: payload.icon,
-      tag: 'expense-tracker-alert',
+      tag: payload.tag,
       renotify: true,
       requireInteraction: true,
       data: { url: payload.url || './index.html' }
