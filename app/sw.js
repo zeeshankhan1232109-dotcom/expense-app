@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expense-tracker-v26';
+const CACHE_NAME = 'expense-tracker-v27';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -88,7 +88,8 @@ self.addEventListener('push', (event) => {
   let payload = {
     title: 'Expense Tracker',
     body: "Don't forget to add today's expenses.",
-    url: './index.html'
+    url: './index.html',
+    tag: 'expense-push-alert'
   };
 
   if (event.data) {
@@ -100,13 +101,16 @@ self.addEventListener('push', (event) => {
     }
   }
 
+  const iconUrl = new URL('./app-icon.png', self.location.origin).href;
+  const targetUrl = new URL(payload.url || './index.html', self.location.origin).href;
+
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: './app-icon.png',
-      tag: 'daily-expense-reminder',
+      icon: iconUrl,
+      tag: payload.tag || `expense-push-${Date.now()}`,
       renotify: true,
-      data: { url: payload.url || './index.html' }
+      data: { url: targetUrl }
     })
   );
 });
@@ -114,7 +118,9 @@ self.addEventListener('push', (event) => {
 // Open App on Notification Tap
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || './index.html';
+  const targetUrl =
+    (event.notification.data && event.notification.data.url) ||
+    new URL('./index.html', self.location.origin).href;
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
