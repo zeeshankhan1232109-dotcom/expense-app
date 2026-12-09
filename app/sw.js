@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expense-tracker-v3';
+const CACHE_NAME = 'expense-tracker-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -18,7 +18,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('push', (event) => {
   let payload = {
-    title: 'Expense Tracker',
+    title: 'Reminders Active',
     body: '',
     url: './index.html',
     icon: './app-icon.png',
@@ -31,7 +31,7 @@ self.addEventListener('push', (event) => {
       payload = {
         ...payload,
         ...parsed,
-        title: 'Expense Tracker',
+        title: parsed.title || 'Reminders Active',
         icon: './app-icon.png',
         tag: parsed.tag || 'expense-tracker-alert'
       };
