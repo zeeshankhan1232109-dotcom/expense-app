@@ -2045,28 +2045,13 @@ async function enableExpenseReminders(userId = null, scheduleConfig = {
   const identity = await syncAutoUserIdentityForReminders();
   const activeKey = identity.email || identity.userId || 'guest';
   const welcomeFlagKey = `EXPENSE_WELCOME_SENT_${activeKey.toLowerCase()}`;
-  const isLoggedIn = Boolean(identity.email || identity.userId);
-  const welcomeBody = isLoggedIn
-    ? `Welcome ${identity.name}! Great to have you here—your daily expense reminders are now active.`
-    : `Welcome to Expense Tracker! Track every rupee effortlessly and stay on top of your daily budget.`;
 
   localStorage.setItem('EXPENSE_DAILY_REMINDER_ENABLED', 'true');
   localStorage.setItem('EXPENSE_REMINDER_SCHEDULE', JSON.stringify(scheduleConfig));
   markAlreadyPassedSlotsForToday(scheduleConfig);
 
-  if (!localStorage.getItem(welcomeFlagKey)) {
-    await showExpenseAppNotification({
-      title: isLoggedIn ? `Expense Tracker • Welcome, ${identity.name}` : 'Expense Tracker • Welcome',
-      body: welcomeBody,
-      tag: `expense-welcome-${activeKey}`,
-      isTest: true,
-      extraData: { type: 'welcome', guest: !isLoggedIn }
-    });
-    localStorage.setItem(welcomeFlagKey, '1');
-  }
-
   if (!REMINDER_VAPID_PUBLIC_KEY || REMINDER_VAPID_PUBLIC_KEY === 'YOUR_VAPID_PUBLIC_KEY_HERE') {
-    console.warn('VAPID Public Key is not configured; local English reminders are active.');
+    console.warn('VAPID Public Key is not configured; push reminders require VAPID key.');
     return true;
   }
 
@@ -2103,6 +2088,21 @@ async function enableExpenseReminders(userId = null, scheduleConfig = {
       console.error('Subscription save error:', error);
       showToast('Could not save reminder subscription to Supabase.');
       return false;
+    }
+
+    // Sirf ek baar Welcome push Edge Function se bhejein (bina morning trigger kiye)
+    if (!localStorage.getItem(welcomeFlagKey)) {
+      try {
+        await supabaseClient.functions.invoke('send-expense-reminders', {
+          body: {
+            slot: 'welcome',
+            endpoint: subJson.endpoint
+          }
+        });
+        localStorage.setItem(welcomeFlagKey, '1');
+      } catch (invokeErr) {
+        console.warn('Welcome push invoke failed:', invokeErr);
+      }
     }
   }
 
