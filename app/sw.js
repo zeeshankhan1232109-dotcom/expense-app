@@ -1,4 +1,12 @@
-const CACHE_NAME = 'expense-tracker-v4';
+const CACHE_NAME = 'expense-tracker-v5';
+
+const NOTIFICATION_BADGE =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">' +
+    '<path d="M19 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2h-4a2 2 0 0 1 0-4h4V9a2 2 0 0 0-2-2zm-2 6a1 1 0 1 0 0 2h4v-2h-4zM5 5h12v1H5V5z"/>' +
+    '</svg>'
+  );
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -46,7 +54,7 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(payload.title, {
       body: payload.body,
       icon: payload.icon,
-      badge: payload.icon,
+      badge: NOTIFICATION_BADGE,
       tag: payload.tag,
       renotify: true,
       requireInteraction: true,
