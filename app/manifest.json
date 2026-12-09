@@ -1,7 +1,7 @@
 {
   "id": "./?source=pwa",
   "name": "Expense Tracker",
-  "short_name": "Expenses",
+  "short_name": "Expense Tracker",
   "scope": "./",
   "start_url": "./?source=pwa",
   "display": "standalone",
