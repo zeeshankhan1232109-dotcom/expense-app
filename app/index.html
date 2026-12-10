@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- Native iOS & Android Status Bar Config -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,9 +11,6 @@
   <meta name="theme-color" content="#0f172a" id="themeMeta">
 
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="app-icon.png">
-  <link rel="apple-touch-icon" href="app-icon.png">
-<link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="app-icon.png">
   <link rel="apple-touch-icon" href="app-icon.png">
 
@@ -68,7 +65,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
   
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.469.0"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -721,11 +718,19 @@
     <!-- Desktop Sidebar -->
     <aside class="hidden md:flex flex-col justify-between w-64 lg:w-72 bg-white dark:bg-[#0c1220] border-r border-slate-200/80 dark:border-white/5 p-6 sticky top-0 h-screen shrink-0 z-20">
       <div class="space-y-6">
-        <div class="flex items-center gap-3">
-          <img src="app-icon.png" alt="Logo" class="w-10 h-10 rounded-2xl shadow-lg shadow-blue-900/30 object-cover">
-          <div>
-            <h1 class="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider">EXPENSE TRACKER</h1>
-            <p class="text-[10px] text-slate-400 font-semibold">Native iOS & Android</p>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="app-icon.png" alt="Logo" class="w-10 h-10 rounded-2xl shadow-lg shadow-blue-900/30 object-cover shrink-0">
+            <div class="min-w-0">
+              <h1 class="text-sm font-extrabold text-slate-900 dark:text-white uppercase tracking-wider truncate">EXPENSE TRACKER</h1>
+              <p class="text-[10px] text-slate-400 font-semibold">Native iOS & Android</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="cycleLanguage()" id="langSwitchBtnDesktop" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 hover:opacity-80 transition">EN</button>
+            <button type="button" onclick="toggleTheme()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-700 dark:text-amber-300 hover:opacity-80 transition">
+              <i id="themeIconDesktop" data-lucide="moon" class="w-3.5 h-3.5"></i>
+            </button>
           </div>
         </div>
 
@@ -887,6 +892,16 @@
 
         <!-- VIEW 1: DASHBOARD -->
         <div id="viewDashboard" class="space-y-5">
+
+          <div id="demoModeActiveBanner" class="hidden p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-400/30 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-black text-purple-900 dark:text-purple-200 block">Demo Mode Active</span>
+              <span class="text-[10px] text-purple-700 dark:text-purple-300 block">Your real records are safely backed up. Restore before adding real entries.</span>
+            </div>
+            <button type="button" onclick="dismissAndZeroDemo()" class="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-[10px] font-extrabold shrink-0 active:scale-95 transition">
+              Exit Demo &amp; Restore
+            </button>
+          </div>
 
           <div id="monthRolloverNotice" class="hidden p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-400/25 flex items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -1460,7 +1475,7 @@
 
       <div id="customOtherBox" class="hidden mb-4 p-3 rounded-2xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-400/25">
         <label id="lblCustomOther" class="block text-[11px] font-bold text-blue-800 dark:text-blue-300 mb-1">✏️ Custom Category:</label>
-        <input type="text" id="customOtherInput" placeholder="e.g. Barber, Bike Service" class="w-full bg-white dark:bg-black/50 border border-blue-300 dark:border-blue-400/40 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none">
+        <input type="text" id="customOtherInput" placeholder="e.g. send to zeeshi, or car wash" class="w-full bg-white dark:bg-black/50 border border-blue-300 dark:border-blue-400/40 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none">
       </div>
       <div class="mb-4">
         <label id="lblDetailNote" class="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Detail / Note</label>
@@ -1508,7 +1523,7 @@
         </div>
         <div id="editTxCategoryGroup">
           <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Category</label>
-          <select id="editTxCategoryInput" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
+          <select id="editTxCategoryInput" onchange="toggleEditCustomCategoryInput()" class="w-full bg-slate-50 dark:bg-[#070B14] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
             <option value="Food/Drink">Food/Drink</option>
             <option value="Groceries">Groceries</option>
             <option value="Fuel">Fuel</option>
@@ -1519,6 +1534,11 @@
             <option value="Other">Other</option>
           </select>
         </div>
+      </div>
+
+      <div id="editCustomCategoryBox" class="hidden">
+        <label class="block text-[10px] font-bold text-blue-700 dark:text-blue-300 uppercase mb-1">Custom Category Name</label>
+        <input type="text" id="editCustomCategoryInput" placeholder="e.g. Car Wash, Gift, Fees" class="w-full bg-slate-50 dark:bg-[#070B14] border border-blue-300 dark:border-blue-400/30 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-blue-500">
       </div>
 
       <div>
@@ -1755,6 +1775,31 @@
 
   <!-- ==================== 3. JAVASCRIPT ENGINE ==================== -->
   <script>
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+
+    function safeParse(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null || raw === undefined) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
     /* LOCAL DATE HELPER (PREVENTS UTC MIDNIGHT SHIFT) */
     function localDateStr(dateObj = new Date()) {
       const y = dateObj.getFullYear();
@@ -1827,24 +1872,24 @@
     hour: 9,
     minute: 0,
     windowMinutes: 30,
-    title: 'Expense Tracker • Good Morning',
-    greeting: 'Good morning',
+    title: 'Expense Tracker • Morning Reminder',
+    greeting: 'Assalam-o-Alaikum',
     message: "don't forget to add today's expenses."
   },
   afternoon: {
     hour: 14,
     minute: 0,
     windowMinutes: 30,
-    title: 'Expense Tracker • Good Afternoon',
-    greeting: 'Good afternoon',
+    title: 'Expense Tracker • Afternoon Check-in',
+    greeting: 'Assalam-o-Alaikum',
     message: "don't forget to record your expenses so far today."
   },
   night: {
     hour: 22,
     minute: 0,
     windowMinutes: 30,
-    title: 'Expense Tracker • Good Night',
-    greeting: 'Good night',
+    title: 'Expense Tracker • Night Summary',
+    greeting: 'Assalam-o-Alaikum',
     message: "don't forget to save and review today's expenses before sleep."
   }
 };
@@ -1989,6 +2034,9 @@ async function runDueExpenseReminders(scheduleConfig = {
   if (localStorage.getItem('EXPENSE_DAILY_REMINDER_ENABLED') === 'false') {
     return;
   }
+  if (localStorage.getItem('EXPENSE_SERVER_PUSH_ACTIVE') === 'true') {
+    return;
+  }
   if (!('Notification' in window) || Notification.permission !== 'granted') {
     return;
   }
@@ -2090,6 +2138,8 @@ async function enableExpenseReminders(userId = null, scheduleConfig = {
       return false;
     }
 
+    localStorage.setItem('EXPENSE_SERVER_PUSH_ACTIVE', 'true');
+
     // Sirf ek baar Welcome push Edge Function se bhejein (bina morning trigger kiye)
     if (!localStorage.getItem(welcomeFlagKey)) {
       try {
@@ -2109,6 +2159,29 @@ async function enableExpenseReminders(userId = null, scheduleConfig = {
   return true;
 }
 
+async function disableExpenseReminders() {
+  localStorage.setItem('EXPENSE_DAILY_REMINDER_ENABLED', 'false');
+  localStorage.removeItem('EXPENSE_SERVER_PUSH_ACTIVE');
+  try {
+    if ('serviceWorker' in navigator) {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        const endpoint = subscription.endpoint;
+        await subscription.unsubscribe();
+        if (supabaseClient && endpoint) {
+          await supabaseClient
+            .from('push_subscriptions')
+            .delete()
+            .eq('endpoint', endpoint);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('Disable push subscription error:', err);
+  }
+}
+
 function getSavedExpenseReminderSchedule() {
   try {
     const raw = localStorage.getItem('EXPENSE_REMINDER_SCHEDULE');
@@ -2124,21 +2197,11 @@ function getSavedExpenseReminderSchedule() {
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  syncAutoUserIdentityForReminders().then(() => {
-    runDueExpenseReminders(getSavedExpenseReminderSchedule());
-  });
-});
-
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     runDueExpenseReminders(getSavedExpenseReminderSchedule());
   }
 });
-
-setInterval(() => {
-  runDueExpenseReminders(getSavedExpenseReminderSchedule());
-}, 5 * 60 * 1000);
 
     window.addEventListener('appinstalled', () => {
       localStorage.setItem('EXPENSE_TRACKER_PWA_INSTALLED', 'true');
@@ -2325,31 +2388,31 @@ setInterval(() => {
     const DAILY_NOTIFIED_DATE_KEY = 'EXPENSE_TRACKER_DAILY_NOTIFIED_DATE_V1';
     const BUDGET_CONFIGURED_KEY = 'EXPENSE_TRACKER_BUDGET_CONFIGURED_V1';
 
-    let currentUser = JSON.parse(localStorage.getItem(AUTH_KEY)) || null;
+    let currentUser = safeParse(AUTH_KEY, null);
     let isDemoLoaded = !!localStorage.getItem(DEMO_BACKUP_KEY);
     let currentActiveTab = 'dashboard';
     let attachedReceiptBase64 = null;
     let myChartInstance = null;
     let myLineChartInstance = null;
-    let isBalanceHidden = JSON.parse(localStorage.getItem(BALANCE_PRIVACY_KEY)) || false;
+    let isBalanceHidden = Boolean(safeParse(BALANCE_PRIVACY_KEY, false));
     let selectedBreakdownYM = null;
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    let state = safeParse(STORAGE_KEY, {
       activeBookId: 'book-1',
       books: [
         { id: 'book-1', name: 'Personal Expenses', transactions: [] },
         { id: 'book-2', name: 'Home Expenses', transactions: [] },
         { id: 'book-3', name: 'Freelance & Business', transactions: [] }
       ]
-    };
+    });
 
-    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {
+    let settings = safeParse(SETTINGS_KEY, {
       budgetCap: 0,
       currency: 'Rs.',
       theme: 'dark',
       language: 'en',
       dailyReminderEnabled: false
-    };
+    });
 
     let calDate = new Date();
     let modalSelectedType = 'expense';
@@ -2587,11 +2650,13 @@ setInterval(() => {
 
         settings.dailyReminderEnabled = true;
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        localStorage.setItem(DAILY_NOTIFIED_DATE_KEY, localDateStr());
         localStorage.removeItem(DAILY_REMINDER_DISMISSED_KEY);
         renderDailyReminderSettingsUI();
         showToast("Daily expense reminders turned ON! 🔔");
         syncDailyExpenseReminder();
       } else {
+        await disableExpenseReminders();
         settings.dailyReminderEnabled = false;
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
         renderDailyReminderSettingsUI();
@@ -2628,17 +2693,6 @@ setInterval(() => {
         banner.classList.add('hidden');
       } else {
         banner.classList.remove('hidden');
-        const lastNotified = localStorage.getItem(DAILY_NOTIFIED_DATE_KEY);
-        if (lastNotified !== todayStr) {
-          localStorage.setItem(DAILY_NOTIFIED_DATE_KEY, todayStr);
-          if ('Notification' in window && Notification.permission === 'granted') {
-            try {
-              new Notification("Expense Tracker", {
-                body: "Good morning! Don't forget to add today's expenses."
-              });
-            } catch (e) {}
-          }
-        }
       }
     }
 
@@ -2650,6 +2704,19 @@ setInterval(() => {
     }
 
     /* EDIT RECORD IN RECORDS TAB (TYPE, CATEGORY, AMOUNT, TITLE, DATE) */
+    function toggleEditCustomCategoryInput() {
+      const typeVal = document.getElementById('editTxTypeInput')?.value || 'expense';
+      const catVal = document.getElementById('editTxCategoryInput')?.value || 'Other';
+      const customBox = document.getElementById('editCustomCategoryBox');
+      if (customBox) {
+        if (typeVal === 'expense' && catVal === 'Other') {
+          customBox.classList.remove('hidden');
+        } else {
+          customBox.classList.add('hidden');
+        }
+      }
+    }
+
     function toggleEditCategoryVisibility() {
       const typeVal = document.getElementById('editTxTypeInput')?.value || 'expense';
       const catGroup = document.getElementById('editTxCategoryGroup');
@@ -2657,6 +2724,7 @@ setInterval(() => {
         if (typeVal === 'income') catGroup.classList.add('hidden');
         else catGroup.classList.remove('hidden');
       }
+      toggleEditCustomCategoryInput();
     }
 
     function openEditTxModal(id) {
@@ -2667,10 +2735,17 @@ setInterval(() => {
       document.getElementById('editTxIdInput').value = tx.id;
       const typeEl = document.getElementById('editTxTypeInput');
       const catEl = document.getElementById('editTxCategoryInput');
+      const customCatInput = document.getElementById('editCustomCategoryInput');
       if (typeEl) typeEl.value = tx.type === 'income' ? 'income' : 'expense';
       if (catEl) {
         const standardCats = ['Food/Drink', 'Groceries', 'Fuel', 'Transport', 'Bills', 'Shopping', 'Health', 'Other'];
-        catEl.value = standardCats.includes(tx.category) ? tx.category : 'Other';
+        if (tx.type !== 'income' && tx.category && !standardCats.includes(tx.category)) {
+          catEl.value = 'Other';
+          if (customCatInput) customCatInput.value = tx.category;
+        } else {
+          catEl.value = standardCats.includes(tx.category) ? tx.category : 'Other';
+          if (customCatInput) customCatInput.value = '';
+        }
       }
       toggleEditCategoryVisibility();
       document.getElementById('editTxAmountInput').value = tx.amount;
@@ -2686,7 +2761,9 @@ setInterval(() => {
     function saveEditedTransaction() {
       const id = Number(document.getElementById('editTxIdInput').value);
       const newType = document.getElementById('editTxTypeInput')?.value || 'expense';
-      const newCat = document.getElementById('editTxCategoryInput')?.value || 'Other';
+      const selectedCat = document.getElementById('editTxCategoryInput')?.value || 'Other';
+      const customCatVal = (document.getElementById('editCustomCategoryInput')?.value || '').trim();
+      const newCat = (newType === 'expense' && selectedCat === 'Other' && customCatVal) ? customCatVal : selectedCat;
       const newAmt = parseFloat(document.getElementById('editTxAmountInput').value);
       const newTitle = (document.getElementById('editTxTitleInput').value || '').trim();
       const newRawDate = document.getElementById('editTxDateInput').value;
@@ -2711,6 +2788,9 @@ setInterval(() => {
         if (!isNaN(parsedD.getTime())) {
           tx.date = parsedD.toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' });
         }
+      }
+      if (!tx.time) {
+        tx.time = new Date().toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' });
       }
 
       closeEditTxModal();
@@ -3316,17 +3396,35 @@ setInterval(() => {
       window.open(`https://wa.me/923145230999?text=${msg}`, '_blank');
     }
 
-    function verifyProActivationCode() {
+    async function verifyProActivationCode() {
       const input = document.getElementById('proActivationCodeInput');
       const code = (input ? input.value : '').trim().toUpperCase();
-      const validKeys = ['ETPRO2026', 'ZEESHANPRO', 'PROUNLOCK'];
-      if (validKeys.includes(code)) {
-        localStorage.setItem(PRO_SUB_KEY, 'true');
+      if (!code) {
+        showToast("Please enter an activation key.");
+        return;
+      }
+      if (!supabaseClient) {
+        showToast("Server connection required to verify activation key.");
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.functions.invoke('verify-pro-key', {
+          body: {
+            code,
+            userId: currentUser?.id || null,
+            email: currentUser?.email || null
+          }
+        });
+        if (error || !data?.valid) {
+          showToast("Invalid or already used activation key. Contact support on WhatsApp.");
+          return;
+        }
+        localStorage.setItem(PRO_SUB_KEY, 'true'); localStorage.setItem('EXPENSE_TRACKER_PRO_KEY_V1', code);
         if (input) input.value = '';
         closeProSubModal();
         showToast("🎉 PRO Subscription Activated! CSV Export unlocked.");
-      } else {
-        showToast("Invalid activation key. Contact support on WhatsApp.");
+      } catch (e) {
+        showToast("Verification failed. Check your internet and try again.");
       }
     }
 
@@ -3363,6 +3461,33 @@ setInterval(() => {
       }
     }
 
+    function resizeReceiptDataUrl(dataUrl, maxDim = 1024, quality = 0.75) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
     async function callGeminiBackend(prompt, imageBase64 = null, mimeType = 'image/jpeg') {
       const response = await fetch('/api/gemini', {
         method: 'POST',
@@ -3370,7 +3495,10 @@ setInterval(() => {
         body: JSON.stringify({
           prompt: prompt,
           image: imageBase64,
-          mimeType: mimeType
+          mimeType: mimeType,
+          userId: currentUser?.id || null,
+          email: currentUser?.email || null,
+          proKey: localStorage.getItem('EXPENSE_TRACKER_PRO_KEY_V1') || null
         })
       });
 
@@ -3403,7 +3531,7 @@ setInterval(() => {
 
       const reader = new FileReader();
       reader.onload = async function(evt) {
-        attachedReceiptBase64 = evt.target.result;
+        attachedReceiptBase64 = await resizeReceiptDataUrl(evt.target.result, 1024, 0.75);
         const prev = document.getElementById('receiptPreviewImg');
         const cBtn = document.getElementById('btnClearReceipt');
         if (prev) { prev.src = attachedReceiptBase64; prev.classList.remove('hidden'); }
@@ -3411,7 +3539,7 @@ setInterval(() => {
 
         try {
           const rawBase64 = attachedReceiptBase64.split(',')[1];
-          const mimeType = attachedReceiptBase64.split(';')[0].split(':')[1] || 'image/jpeg';
+          const mimeType = 'image/jpeg';
 
           const prompt = `Read this receipt carefully. 
           Return ONLY valid JSON matching this structure:
@@ -3428,7 +3556,7 @@ setInterval(() => {
           const ttlEl = document.getElementById('modalTitleInput');
 
           if (amtEl && parsed.totalAmount) amtEl.value = parsed.totalAmount;
-          if (ttlEl && parsed.storeName) ttlEl.value = parsed.storeName;
+          if (ttlEl && parsed.storeName) ttlEl.value = String(parsed.storeName).trim();
           if (parsed.category) selectCategory(parsed.category, '✨');
 
           if (statusTxt) statusTxt.textContent = "Scan Complete!";
@@ -3626,7 +3754,7 @@ setInterval(() => {
         type: modalSelectedType,
         category: assignedCategory,
         icon: modalSelectedType === 'income' ? '💰' : modalCategoryIcon,
-        receipt: attachedReceiptBase64 || null,
+        receipt: null,
         date: now.toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' }),
         rawDate: localDateStr(now),
         time: now.toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })
@@ -3702,8 +3830,15 @@ setInterval(() => {
     }
 
     function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage full! Old records ya cache clear kar ke dobara try karo.');
+      }
       render();
+      if (currentUser && !isDemoLoaded) {
+        syncDataToCloudNow(true);
+      }
     }
 
     function toggleBalancePrivacy() {
@@ -3745,6 +3880,7 @@ setInterval(() => {
     }
 
     function changeCalendarMonth(direction) {
+      calDate.setDate(1);
       calDate.setMonth(calDate.getMonth() + direction);
       renderCalendar();
     }
@@ -3831,10 +3967,10 @@ setInterval(() => {
             ${t.icon || (isExp ? '🛒' : '💰')}
           </div>
           <div class="truncate">
-            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 block truncate">${t.title}</span>
-            <div class="flex items-center gap-2 mt-0.5">
-              <span class="text-[10px] text-slate-400 font-mono">${t.date || t.rawDate}</span>
-              <span class="text-[9px] px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-white/5 text-slate-500 font-bold">${t.category}</span>
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 block truncate">${esc(t.title)}</span>
+            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span class="text-[10px] text-slate-400 font-mono">${esc(t.date || t.rawDate)}${t.time ? ` • ${esc(t.time)}` : ''}</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded-md bg-slate-100 dark:bg-white/5 text-slate-500 font-bold">${esc(t.category)}</span>
             </div>
           </div>
         </div>
@@ -3887,14 +4023,15 @@ setInterval(() => {
     }
 
     function getTwelveMonthList() {
-      const year = new Date().getFullYear();
-      const currentYM = getCurrentYearMonth();
+      const now = new Date();
       const months = [];
-      for (let m = 0; m < 12; m++) {
-        const ym = `${year}-${String(m + 1).padStart(2, '0')}`;
+      const currentYM = getCurrentYearMonth();
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         months.push({
           ym,
-          label: `${SHORT_MONTH_NAMES[m]} ${year}`,
+          label: `${SHORT_MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`,
           isCurrent: ym === currentYM
         });
       }
@@ -4019,7 +4156,7 @@ setInterval(() => {
           <div class="flex items-center justify-between text-xs font-bold">
             <span class="flex items-center gap-2 text-slate-800 dark:text-slate-100">
               <span>${catIconMap[catName] || '🛒'}</span>
-              <span>${catName}</span>
+              <span>${esc(catName)}</span>
             </span>
             <span class="font-mono font-extrabold text-slate-900 dark:text-white">${curr} ${amt.toLocaleString()} <span class="text-[10px] text-slate-400">(${pct}%)</span></span>
           </div>
@@ -4090,6 +4227,10 @@ setInterval(() => {
             : 'bg-white/80 dark:bg-white/10 border-slate-200/80 dark:border-white/15 text-slate-700 dark:text-blue-100 font-semibold hover:bg-blue-50/60 dark:hover:bg-white/15'
         }`;
         div.onclick = () => {
+          if (isDemoLoaded || localStorage.getItem(DEMO_BACKUP_KEY)) {
+            showToast("Exit Demo Mode first to switch books safely.");
+            return;
+          }
           state.activeBookId = b.id;
           persist();
           closeBooksDrawer();
@@ -4102,7 +4243,7 @@ setInterval(() => {
         div.innerHTML = `
           <div class="flex items-center gap-2.5 truncate">
             <i data-lucide="${isLocked ? 'book' : 'folder'}" class="w-4 h-4 ${isActive ? 'text-white dark:text-blue-200' : 'text-blue-700 dark:text-blue-300'} shrink-0"></i>
-            <span class="text-xs font-bold truncate">${b.name}</span>
+            <span class="text-xs font-bold truncate">${esc(b.name)}</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="text-[10px] font-mono font-bold ${isActive ? 'text-blue-100' : 'text-slate-500 dark:text-blue-200/80'}">${settings.currency || 'Rs.'} ${totalSpent.toLocaleString()}</span>
@@ -4330,6 +4471,10 @@ setInterval(() => {
       updateAIAdvisor(catTotals, currentMonthOut);
       syncHomeBudgetStrip(currentMonthOut);
       renderMonthRolloverNotice();
+      const demoBanner = document.getElementById('demoModeActiveBanner');
+      if (demoBanner) {
+        demoBanner.classList.toggle('hidden', !(isDemoLoaded || !!localStorage.getItem(DEMO_BACKUP_KEY)));
+      }
       syncDailyExpenseReminder();
 
       const now = new Date();
@@ -4402,6 +4547,8 @@ setInterval(() => {
       updateCurrencySymbols();
       renderChart();
       renderAuthUI();
+      if (currentActiveTab === 'transactions') renderFullLedger();
+      if (currentActiveTab === 'calendar') renderCalendar();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -4672,13 +4819,16 @@ setInterval(() => {
       const calHeaderTitle = document.getElementById('calMobileHeaderTitle');
       const settingsHeaderTitle = document.getElementById('settingsMobileHeaderTitle');
 
+      const deskLangBtn = document.getElementById('langSwitchBtnDesktop');
       if (settings.language === 'en') {
         if (mainLbl) mainLbl.textContent = "English";
+        if (deskLangBtn) deskLangBtn.textContent = "EN";
         if (calHeaderTitle) calHeaderTitle.textContent = "Monthly Calendar";
         if (settingsHeaderTitle) settingsHeaderTitle.textContent = "Settings";
         document.body.classList.remove('urdu-font');
       } else {
         if (mainLbl) mainLbl.textContent = "اردو";
+        if (deskLangBtn) deskLangBtn.textContent = "اردو";
         if (calHeaderTitle) calHeaderTitle.textContent = "ماہانہ کیلنڈر";
         if (settingsHeaderTitle) settingsHeaderTitle.textContent = "ترتیبات";
         document.body.classList.add('urdu-font');
@@ -4697,15 +4847,20 @@ setInterval(() => {
         showToast("Please add transactions first to generate an Excel sheet!");
         return;
       }
-      const headers = ["Date", "Time", "Book Name", "Type", "Category", "Description / Note", `Amount (${settings.currency || 'PKR'})`];
+      const csvCell = (val) => {
+        let s = String(val ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const headers = ["Date", "Time", "Book Name", "Type", "Category", "Description / Note", `Amount (${settings.currency || 'PKR'})`].map(csvCell);
       const rows = currentBook.transactions.map(t => [
-        t.date || t.rawDate,
-        t.time || '',
-        `"${currentBook.name}"`,
-        t.type === 'income' ? 'Income' : 'Expense',
-        `"${(t.category || '').replace(/"/g, '""')}"`,
-        `"${(t.title || '').replace(/"/g, '""')}"`,
-        t.amount
+        csvCell(t.date || t.rawDate),
+        csvCell(t.time || ''),
+        csvCell(currentBook.name),
+        csvCell(t.type === 'income' ? 'Income' : 'Expense'),
+        csvCell(t.category || ''),
+        csvCell(t.title || ''),
+        csvCell(t.amount)
       ].join(","));
       const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -4887,6 +5042,7 @@ setInterval(() => {
         closeAuthModal();
         renderAuthUI();
         updateTopBarUserName();
+        await pullDataFromCloud();
         showToast("Logged in successfully! 🚀");
       }
     }
@@ -4923,8 +5079,63 @@ setInterval(() => {
       showToast("Signed out. Switched to offline mode.");
     }
 
-    function syncDataToCloudNow() {
-      showToast("Cloud sync completed successfully! ☁️");
+    async function pullDataFromCloud() {
+      if (!supabaseClient || !currentUser || isDemoLoaded) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('user_ledger_backups')
+          .select('books_data, settings_data, updated_at')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+
+        if (error || !data) return;
+        const localHasTx = state.books.some(b => (b.transactions || []).length > 0);
+        if (!localHasTx && data.books_data && Array.isArray(data.books_data.books)) {
+          state = data.books_data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (data.settings_data) {
+            settings = { ...settings, ...data.settings_data };
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+            applyTheme(settings.theme || 'dark');
+            applyLanguage();
+          }
+          render();
+          showToast("Cloud records restored! ☁️");
+        }
+      } catch (e) {
+        console.warn('Cloud pull skipped:', e);
+      }
+    }
+
+    async function syncDataToCloudNow(silent = false) {
+      if (!supabaseClient || !currentUser) {
+        if (!silent) showToast("Please log in first to sync with cloud.");
+        return;
+      }
+      if (isDemoLoaded) {
+        if (!silent) showToast("Exit Demo Mode before syncing to cloud.");
+        return;
+      }
+      try {
+        const { error } = await supabaseClient
+          .from('user_ledger_backups')
+          .upsert({
+            user_id: currentUser.id,
+            user_email: currentUser.email || null,
+            books_data: state,
+            settings_data: settings,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+
+        if (error) {
+          console.error('Cloud sync error:', error);
+          if (!silent) showToast("Cloud sync failed: " + error.message);
+          return;
+        }
+        if (!silent) showToast("Cloud sync completed successfully! ☁️");
+      } catch (e) {
+        if (!silent) showToast("Network error during cloud sync.");
+      }
     }
 
     function renderAuthUI() {
@@ -4959,15 +5170,24 @@ setInterval(() => {
       updateTopBarUserName();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    let reminderIntervalId = null;
+    window.addEventListener('DOMContentLoaded', async () => {
       initTheme();
       applyLanguage();
       renderProfileDp();
       verifyAppModePersistence();
       renderAuthUI();
-      updateTopBarUserName();
+      await updateTopBarUserName();
+      await pullDataFromCloud();
       updateNativeStatusBar();
       renderDailyReminderSettingsUI();
+      await syncAutoUserIdentityForReminders();
+      await runDueExpenseReminders(getSavedExpenseReminderSchedule());
+      if (!reminderIntervalId) {
+        reminderIntervalId = setInterval(() => {
+          runDueExpenseReminders(getSavedExpenseReminderSchedule());
+        }, 5 * 60 * 1000);
+      }
       if (window.lucide) lucide.createIcons();
     });
 
