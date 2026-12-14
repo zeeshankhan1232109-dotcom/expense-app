@@ -1,32 +1,22 @@
 {
-  "id": "./?source=pwa",
+  "id": "./index.html",
   "name": "Expense Tracker",
   "short_name": "Expense Tracker",
   "description": "Smart Personal & Multi-Book Expense Tracker",
+  "lang": "en",
   "scope": "./",
-  "start_url": "./?source=pwa",
+  "start_url": "./index.html",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "orientation": "portrait",
+  "categories": ["finance", "productivity"],
   "icons": [
     {
       "src": "./app-icon.png",
-      "sizes": "192x192",
+      "sizes": "192x192 512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./app-icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./app-icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
